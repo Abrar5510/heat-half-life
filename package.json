@@ -5,7 +5,7 @@
   "type": "module",
   "description": "How long until the cold gets dangerous, and what buys you more time.",
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test \"test/*.test.js\"",
     "start": "python3 -m http.server 8123"
   },
   "license": "MIT"

@@ -48,9 +48,11 @@ One idea: heat in minus heat out gives the time to a danger line. Only the shell
 - **Validity:** ISO covers air ≤ 10 °C and wind 0.4–18 m/s. Below 0.4 m/s, the wind is clamped to 0.4. Above 10 °C, there's no cold stress.
 - **Range:** clothing insulation ±20% (fit, compression, wetness).
 - **Conservative by design:**
-  - The ASHRAE garment table has nothing warmer than a thick coat, and real parkas insulate more.
-  - Shivering isn't modeled.
-  - Both are stated in the UI.
+  - The ASHRAE garment table has nothing warmer than a thick coat, so "all layers" is about 1.7 clo. That is realistic: [Jussila et al. 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5718774/) measured full Arctic work clothing at 1.9–2.3 clo and workers' own clothing at 1.2–1.5 clo, and found it insufficient below −10 °C.
+  - Shivering, hands, head and wet clothing aren't modeled.
+  - All of this is stated in the UI.
+- **Level names:** indoors the levels are health lines (*Getting too cold*, *Danger*). On the body they are ISO's limits, so they're called *Getting cold* and *Past the safe limit*, because ISO's limit is a conservative exposure limit, not hypothermia.
+- **Default activity outdoors is walking** (a hike). Standing still is selectable and is much worse.
 
 ### Frostbite (outdoors)
 - **NWS wind chill:** `WC = 35.74 + 0.6215T − 35.75V^0.16 + 0.4275TV^0.16` (°F, mph; for T ≤ 50 °F and V ≥ 3 mph). Known answer: 0 °F at 15 mph = −19 °F.

@@ -1,0 +1,96 @@
+// Weather from Open-Meteo (free, no API key, CC BY 4.0): forecast, historical archive and geocoding.
+// A "weather" object is hourly and aligned: { place, times[] (local ISO), tempC[], windMs[] (10 m), rh[] }.
+
+const HOURLY = 'temperature_2m,relative_humidity_2m,wind_speed_10m';
+const BASE = '&wind_speed_unit=ms&temperature_unit=celsius&timezone=auto';
+export const NOW_HOURS = 72;
+export const PLAN_HOURS = 48;
+export const MAX_FORECAST_DAYS = 16;
+
+/** Texas freeze, February 2021 (Winter Storm Uri): the rolling blackouts began on the morning of Feb 15. */
+export const REPLAY = {
+  place: 'Austin, Texas · Feb 15, 2021 · Winter Storm Uri (replay of real weather)',
+  lat: 30.27,
+  lon: -97.74,
+  startDate: '2021-02-15',
+  endDate: '2021-02-18',
+  fromHour: 1,
+};
+
+/** Turn an Open-Meteo `hourly` block into a weather object, or throw a message a person can act on. */
+export function parseHourly(json, place) {
+  const h = json?.hourly;
+  const fields = [h?.time, h?.temperature_2m, h?.relative_humidity_2m, h?.wind_speed_10m];
+  if (fields.some(f => !Array.isArray(f)) || !h.time.length) {
+    throw new Error('The weather service sent back something unexpected. Try again in a minute.');
+  }
+  const n = h.time.length;
+  if (fields.some(f => f.length !== n) || fields.slice(1).some(f => f.some(v => typeof v !== 'number'))) {
+    throw new Error('The weather data for that time is incomplete. Try another time or place.');
+  }
+  return { place, times: h.time, tempC: h.temperature_2m, rh: h.relative_humidity_2m, windMs: h.wind_speed_10m };
+}
+
+/** `hours` of weather starting at the hour that begins at `startIso` (local time, e.g. "2026-12-22T18:00"). */
+export function sliceFrom(weather, startIso, hours) {
+  const start = weather.times.findIndex(t => t >= startIso);
+  if (start < 0) throw new Error('That start time is outside the forecast.');
+  if (start + hours > weather.times.length) {
+    throw new Error(`The forecast doesn't reach ${hours} hours past that start time. Pick an earlier start.`);
+  }
+  const cut = a => a.slice(start, start + hours);
+  return { place: weather.place, times: cut(weather.times), tempC: cut(weather.tempC), rh: cut(weather.rh), windMs: cut(weather.windMs) };
+}
+
+async function getJSON(url) {
+  let res;
+  try {
+    res = await fetch(url);
+  } catch {
+    throw new Error("Couldn't reach the weather service. Check your connection, or use a saved plan.");
+  }
+  if (!res.ok) throw new Error(`The weather service had a problem (${res.status}). Try again in a minute.`);
+  return res.json();
+}
+
+export async function geocode(name) {
+  const json = await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1`);
+  const hit = json.results?.[0];
+  if (!hit) throw new Error(`Couldn't find a place called "${name}". Try a nearby town.`);
+  const place = [hit.name, hit.admin1, hit.country].filter(Boolean).join(', ');
+  return { place, lat: hit.latitude, lon: hit.longitude };
+}
+
+/** Right now: the next 72 hours, starting this hour at the place. */
+export async function fetchNow({ place, lat, lon }) {
+  const json = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=${HOURLY}&forecast_hours=${NOW_HOURS}${BASE}`);
+  return parseHourly(json, `${place} · live forecast`);
+}
+
+/** Throws a plain message unless the start date is one the forecast can cover (48 h from the start). */
+export function checkPlanStart(startIso, now = new Date()) {
+  const start = Date.parse(`${startIso.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(start)) throw new Error('Pick a start date and time.');
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const days = Math.round((start - today) / 864e5);
+  const latest = MAX_FORECAST_DAYS - 3; // the 48 h window reaches two days past the start date
+  if (days < -1) throw new Error('That date has already passed. Pick today or later.');
+  if (days > latest) throw new Error(`Forecasts only reach about two weeks ahead. Pick a start within the next ${latest} days.`);
+}
+
+/** Before you go: 48 hours starting at a chosen local date and hour (up to about two weeks ahead). */
+export async function fetchPlan({ place, lat, lon }, startIso) {
+  checkPlanStart(startIso);
+  const date = startIso.slice(0, 10);
+  const end = new Date(`${date}T00:00:00Z`);
+  end.setUTCDate(end.getUTCDate() + 2);
+  const json = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=${HOURLY}&start_date=${date}&end_date=${end.toISOString().slice(0, 10)}${BASE}`);
+  return sliceFrom(parseHourly(json, `${place} · forecast for ${startIso.replace('T', ' ')}`), startIso, PLAN_HOURS);
+}
+
+/** The 2021 Texas freeze replay, for the demo. */
+export async function fetchReplay() {
+  const json = await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${REPLAY.lat}&longitude=${REPLAY.lon}&start_date=${REPLAY.startDate}&end_date=${REPLAY.endDate}&hourly=${HOURLY}${BASE}`);
+  const all = parseHourly(json, REPLAY.place);
+  return sliceFrom(all, all.times[REPLAY.fromHour], NOW_HOURS);
+}

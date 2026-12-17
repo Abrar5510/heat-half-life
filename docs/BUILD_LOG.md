@@ -15,3 +15,16 @@ All times are PKT (UTC+5). Deadline: Dec 21, 2026, 3:00 AM PKT (Dec 20, 4:00 PM 
 - **Repo:** git, `.gitignore`, a skeleton page, `package.json` (`npm test` runs `node --test test/`).
 - **Repo and hosting:** public repo https://github.com/Abrar5510/heat-half-life; Vercel project `heat-half-life` is connected to it, so every push to `main` deploys. Production URL: https://heat-half-life.vercel.app.
 - **Check:** `curl` returns HTTP 200 and the skeleton page. (Per-deployment URLs redirect to Vercel sign-in; only the production alias is public.)
+
+## Phase 1: the engine (Dec 17–18)
+- **Built:** `iso11079.js`, `body.js`, `shelter.js`, `windchill.js`, `gear.js`, `scenario.js` and `weather.js`. See [ENGINE.md](ENGINE.md).
+- **Check:** `npm test` runs 42 tests, all passing.
+  - The ISO 11079 port matches the reference solver (pythermalcomfort) on all 144 oracle cases × 2 criteria.
+  - Live weather verified against the real Open-Meteo API: replay, geocoding, right-now (72 h), before-you-go (48 h), a bad city name and a date too far ahead.
+- **Problems found and fixed:**
+  1. *The docs example failed:* when the body gains heat (storage > 0) my `durationLimitedHours` returned a negative number where the reference says "more than 8 hours". Now returns Infinity.
+  2. *Plausibility check failed, "danger in about an hour at 8 °C".* The ISO port was right; my inputs were off. I (a) found measured clothing values to confirm the ASHRAE total of about 1.7 clo is realistic (Jussila et al. 2017: 1.2–2.3 clo), (b) changed the outdoor default from standing to walking, and (c) renamed the body levels from "Danger" to "Past the safe limit", because ISO's limit is a conservative exposure limit, not hypothermia.
+  3. *Frostbite band lookup was too lenient:* now rounds the wind chill to a whole number first, as Environment Canada does.
+  4. *Confusing error for dates too far ahead* (a raw HTTP 400): now validated up front with a plain message.
+- **Source note:** the US Army clothing reports (DTIC) returned HTTP 403, so clothing uses the ASHRAE table, cross-checked against Jussila et al.
+- **Finding:** at very low temperatures (−25 °C), no move buys more than a few minutes. That's honest; the demo should use milder conditions where the moves visibly matter.

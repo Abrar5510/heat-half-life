@@ -1,0 +1,12 @@
+{
+  "name": "heat-half-life",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "How long until the cold gets dangerous, and what buys you more time.",
+  "scripts": {
+    "test": "node --test test/",
+    "start": "python3 -m http.server 8123"
+  },
+  "license": "MIT"
+}

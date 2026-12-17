@@ -28,3 +28,8 @@ All times are PKT (UTC+5). Deadline: Dec 21, 2026, 3:00 AM PKT (Dec 20, 4:00 PM 
   4. *Confusing error for dates too far ahead* (a raw HTTP 400): now validated up front with a plain message.
 - **Source note:** the US Army clothing reports (DTIC) returned HTTP 403, so clothing uses the ASHRAE table, cross-checked against Jussila et al.
 - **Finding:** at very low temperatures (−25 °C), no move buys more than a few minutes. That's honest; the demo should use milder conditions where the moves visibly matter.
+
+## Phase 2: the app (in progress, Dec 17)
+- **Written, not yet run in a browser:** `src/app.js` (state and events), `src/ui/format.js`, `src/ui/chart.js`, `src/ui/views.js`, `src/ui/setup.js`.
+- **Still to do:** `index.html` and `style.css` (the live site is still the skeleton), then verify in the browser (four situations, three modes, bad inputs, 375 px mobile, no console errors), then commit and push.
+- **To check when wiring:** `app.js` was written against the engine from memory. Check the element ids it expects (`#hero`, `#moves`, `#group`, `#extra`, `#safety`, `#legend`, `#chart`, `#chart-title`, `#wx-summary`, `#status`, `#place`, `#unit`, `#people`, `#clothing`, `#add`, `#start`, `#preset`, `#preset-row`, `#activity`, `#calibrate`, `#cal-*`, `#city`, `#city-form`, `#locate`, `#plan-start`) and the `data-situations` / `data-mode` attributes.

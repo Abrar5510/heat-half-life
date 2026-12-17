@@ -13,3 +13,5 @@ All times are PKT (UTC+5). Deadline: Dec 21, 2026, 3:00 AM PKT (Dec 20, 4:00 PM 
   - **CDC:** run the engine 10 min each hour and keep the exhaust clear. **AMC:** pad R ≥ 5 in winter. **ISO 23537:** comfort and limit definitions.
   - **Clothing:** the US Army clothing reports were blocked (HTTP 403), so clothing uses **ASHRAE 55** garment values. The UI states that outdoor times are conservative.
 - **Repo:** git, `.gitignore`, a skeleton page, `package.json` (`npm test` runs `node --test test/`).
+- **Repo and hosting:** public repo https://github.com/Abrar5510/heat-half-life; Vercel project `heat-half-life` is connected to it, so every push to `main` deploys. Production URL: https://heat-half-life.vercel.app.
+- **Check:** `curl` returns HTTP 200 and the skeleton page. (Per-deployment URLs redirect to Vercel sign-in; only the production alias is public.)

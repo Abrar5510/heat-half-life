@@ -4,3 +4,5 @@ node_modules/
 .vercel/
 video/build/
 video/.venv/
+.vercel
+.env*

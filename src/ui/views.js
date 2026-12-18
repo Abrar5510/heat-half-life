@@ -17,6 +17,10 @@ const CAUTION_PHRASE = {
   outdoors: 'getting cold',
 };
 
+const cautionText = (person, situation, hours) => person.caution.worst === 0
+  ? `already ${CAUTION_PHRASE[situation]}`
+  : `${CAUTION_PHRASE[situation]} in ${range(person.caution, hours)}`;
+
 export function heroHtml({ result, weather, unit, travelMin }) {
   const { situation, first, hours } = result;
   const name = esc(first.name);
@@ -24,12 +28,14 @@ export function heroHtml({ result, weather, unit, travelMin }) {
     return `<p class="eyebrow">Next ${hours} hours</p>
       <p class="big safe">Everyone stays safe</p>
       <p class="sub">With this forecast, nobody reaches their danger line in the next ${hours} hours. Keep checking: forecasts change.</p>
-      ${first.caution.worst === null ? '' : `<p class="sub">${name} may be ${CAUTION_PHRASE[situation]} in ${range(first.caution, hours)}.</p>`}`;
+      ${first.caution.worst === null ? '' : `<p class="sub">${name} may be ${cautionText(first, situation, hours)}.</p>`}`;
   }
   if (first.danger.worst === 0) {
     return `<p class="eyebrow">${name} ${DANGER_PHRASE[situation]}</p>
       <p class="big">Already</p>
-      <p class="sub">At the start of this forecast ${name} is already past the line. Try the moves below, or change the gear or the place.</p>`;
+      <p class="sub">At the start of this forecast ${name} is already past the line. ${situation === 'home'
+        ? '<strong>Leave for a warm place now.</strong> If someone is confused, very sleepy or has stopped shivering, call emergency services.'
+        : 'Get somewhere warm, or try the moves below. If someone is confused, very sleepy or has stopped shivering, call emergency services.'}</p>`;
   }
   const when = first.danger.best === null
     ? `at the earliest ${clockAt(weather, first.danger.worst)}`
@@ -38,7 +44,7 @@ export function heroHtml({ result, weather, unit, travelMin }) {
     <p class="big">${range(first.danger, hours, true)}</p>
     <p class="sub">${when}.</p>
     ${first.caution.worst !== null && first.caution.worst < first.danger.worst
-      ? `<p class="sub muted">${name} is ${CAUTION_PHRASE[situation]} in ${range(first.caution, hours)}.</p>` : ''}
+      ? `<p class="sub muted">${name} is ${cautionText(first, situation, hours)}.</p>` : ''}
     ${leaveByHtml(result, weather, travelMin)}`;
 }
 
@@ -52,10 +58,11 @@ function leaveByHtml({ situation, leaveBy }, weather, travelMin) {
 
 export function movesHtml(gains, windowHours) {
   if (!gains.length) return '<p class="muted">There are no quick moves for a tent. Change the gear above and watch the clock.</p>';
+  const amount = h => (h === Infinity ? `safe for all ${windowHours} h` : h > 0 ? `+${dur(h)}` : `−${dur(-h)}`);
   const gain = g => {
-    if (g.gainH === Infinity) return `safe for all ${windowHours} h`;
-    if (Math.abs(g.gainH) < 1 / 60) return 'barely changes it';
-    return g.gainH > 0 ? `+${dur(g.gainH)}` : `−${dur(-g.gainH)}`;
+    const small = Math.abs(g.gainH) < 0.1; // under 6 minutes in the worst case
+    if (small && g.bestGainH > 0.25) return `best case: ${amount(g.bestGainH)}`;
+    return Math.abs(g.gainH) < 1 / 60 ? 'barely changes it' : amount(g.gainH);
   };
   return gains.map(g => `
     <button class="move ${g.on ? 'on' : ''}" data-move="${g.id}" aria-pressed="${g.on}">
@@ -88,7 +95,7 @@ export function frostbiteHtml(frostbite, weather, unit) {
 
 export function tentAdviceHtml(result, unit) {
   const coldest = Math.min(...result.air.worst);
-  const advice = `<p>The coldest tent air tonight is about <strong>${fmtTemp(coldest, unit)}</strong>. Look for a sleeping bag with a <strong>comfort rating at or below that</strong>, and a pad of <strong>R 5 or more</strong> if it's below freezing.</p>`;
+  const advice = `<p>The coldest tent air in this forecast is about <strong>${fmtTemp(coldest, unit)}</strong>. Look for a sleeping bag with a <strong>comfort rating at or below that</strong>, and a pad of <strong>R 5 or more</strong> if it's below freezing.</p>`;
   const warns = result.warnings.map(w => `<p class="notice">${esc(w)}</p>`).join('');
   return `<div class="card"><h2>Gear check</h2>${advice}${warns}
     <p class="muted">Bag ratings (ISO 23537) assume a base layer, a hat and an insulated pad. The tent's own warmth is a rough guess.</p></div>`;

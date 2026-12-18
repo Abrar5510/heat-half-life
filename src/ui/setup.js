@@ -1,13 +1,14 @@
 // HTML for the setup forms: the people (with gear for the tent) and the clothing checklist.
 
-import { esc, toDisp } from './format.js';
+import { esc, toDisp, fmtTemp } from './format.js';
 import { PERSON_TYPES } from '../engine/scenario.js';
 import { BAG_EXAMPLES, PAD_EXAMPLES, CLOTHING } from '../engine/gear.js';
 
 const option = (value, label, selected) => `<option value="${esc(value)}" ${selected ? 'selected' : ''}>${esc(label)}</option>`;
 
 function tentGearHtml(person, i, unit) {
-  const bags = [...BAG_EXAMPLES, { id: 'custom', label: 'My own bag (type its label ratings)' }]
+  const ratings = b => `${b.label} (${b.guess ? 'rough guess: ' : ''}comfort ${fmtTemp(b.comfortC, unit)}, limit ${fmtTemp(b.limitC, unit)})`;
+  const bags = [...BAG_EXAMPLES.map(b => ({ id: b.id, label: ratings(b) })), { id: 'custom', label: 'My own bag (type its label ratings)' }]
     .map(b => option(b.id, b.label, b.id === person.bagId)).join('');
   const pads = PAD_EXAMPLES.map(p => option(p.id, p.label, p.id === person.padId)).join('');
   const custom = person.bagId === 'custom' ? `

@@ -1,6 +1,7 @@
-// Offline shell: serve the app from cache and refresh it in the background (stale-while-revalidate).
+// Offline shell, network first: online you always get the current app (never a mix of old and new files);
+// with no signal you get the cached copy.
 // Weather calls go to other origins and are not cached here; "Save this plan" stores the forecast instead.
-const CACHE = 'hhl-v1';
+const CACHE = 'hhl-v4';
 const SHELL = [
   './', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg',
   'src/app.js', 'src/weather.js',
@@ -25,16 +26,15 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   event.respondWith(
     caches.open(CACHE).then(async cache => {
-      const cached = await cache.match(request, { ignoreSearch: true });
-      const refresh = fetch(request).then(res => {
+      try {
+        const res = await fetch(request, { cache: 'no-cache' });
         if (res.ok) cache.put(request, res.clone());
         return res;
-      });
-      if (cached) {
-        refresh.catch(() => {}); // offline: the cached copy is enough
-        return cached;
+      } catch (err) {
+        const cached = await cache.match(request, { ignoreSearch: true });
+        if (cached) return cached;
+        throw err;
       }
-      return refresh;
     }),
   );
 });

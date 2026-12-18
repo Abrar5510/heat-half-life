@@ -47,7 +47,7 @@ All times are PKT (UTC+5). Deadline: Dec 21, 2026, 3:00 AM PKT (Dec 20, 4:00 PM 
   3. Switching to "Right now" with no place left the old replay numbers on screen. It now clears them and asks for a place.
   4. The start-temperature box was set in °C even when showing °F.
   5. Phone chart time labels ran together; spaced out.
-- **Honest finding:** in the Texas replay, "run the engine" buys only about 2 minutes, because the model's car cools very quickly. A real car's cooling rate is a rough guess in the model, and the calibration box is there so people can measure their own.
+- **Wrong "finding", corrected in the review below:** I first reported that "run the engine" buys only about 2 minutes and called it honest. It was partly a bug (see *Code review*).
 
 ## Phase 3: Devpost draft (Dec 18)
 - **Written:** `docs/DEVPOST.md`, the four-part description (what it does, how it was built, what I made vs. what AI did, what I learned), links, honest limits, and the under-18 domain reminder. Built from the SPEC.md decisions log.
@@ -59,3 +59,24 @@ All times are PKT (UTC+5). Deadline: Dec 21, 2026, 3:00 AM PKT (Dec 20, 4:00 PM 
 - **Review pass (done by hand, no review agent run):** every HTML-building function escapes user text (names, labels) with `esc()`; the other interpolations are numbers or constants. `localStorage` access is wrapped so private browsing can't crash the app.
 - **README.md** written, with credits (pythermalcomfort MIT, Open-Meteo CC BY 4.0, the sources) and the made-vs-AI statement.
 - **Skipped for now:** a separate visual polish pass. The page was checked at desktop and 375 px widths.
+
+## Phase 5: demo video (Dec 18)
+- **Built:** `video/` scripts. `capture.mjs` drives the live site in headless Chrome and screenshots it; `tts.mjs` makes the AI voiceover with HyperFrames TTS (Kokoro, never the macOS `say` voice); `gen.mjs` builds the HyperFrames composition; `npx hyperframes render` makes the MP4. Output: `video/out/heat-half-life-demo.mp4` (not committed).
+- **To rebuild:** `uv venv -p 3.13 video/.venv && uv pip install -p video/.venv/bin/python kokoro-onnx soundfile`, then in `video/`: `npm i`, `npx hyperframes init hf --example blank --non-interactive --skip-skills`, `node capture.mjs`, `node tts.mjs`, `mkdir -p hf/assets && cp shots/*.png audio/*.wav ../icon.svg hf/assets/`, `node gen.mjs`, `cd hf && npx hyperframes render -o ../out/heat-half-life-demo.mp4`.
+- **Checked:** HyperFrames check passes; sample frames reviewed; the file has an audio track (mean −23 dB) and runs about 3:50, inside the 3–5 minute rule; two narration clips transcribed to check pronunciation; every number the narration quotes was compared with the screenshot under it.
+- **Found and fixed after a second-opinion review of the first cut:** Act 1's gear list was too small to read; bag ratings showed °C while the app was set to °F (a real app bug); one line said plausibility "caught a bug the tests missed", which overstated it; the gear check said "tonight" for the coldest point of the whole forecast.
+- **Not included:** background music (the local music model isn't installed) and burned-in captions.
+- **The screenshots use a live forecast** (Flagstaff, taken Dec 18 for the trip starting Dec 21), so a later re-capture will show different numbers and the narration must be re-checked.
+
+## Code review before submission (Dec 18)
+A review agent read the app code. It found 8 real problems that the tests had missed; all are fixed.
+1. **Critical:** someone stuck in a car was modelled as *walking* (the outdoor setting leaked into the car), so times were about 2 to 4 times too long. They're now modelled sitting.
+2. The "Already in danger" message at home didn't say to leave. It does now.
+3. Restoring a saved plan didn't update the form, and any weather error (even a wrong date) triggered it. Now only a network failure does, and the form matches.
+4. Old results stayed on screen after switching mode with no place chosen.
+5. "Run the engine" was nearly invisible because only the cold end of each hour was recorded. The car now uses the true hourly average, and when a move only helps in the best case the app says so.
+6. A slow weather request could overwrite a newer one.
+7. The "Measured" note showed under other situations.
+8. "Getting too cold in already".
+
+Also: the service worker is now network-first, after a test showed old and new files could mix. 43 tests pass, and the fixes were checked in the browser.

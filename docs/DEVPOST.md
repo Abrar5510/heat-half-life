@@ -5,7 +5,7 @@ Fill the Devpost form from this file. **Only the submit click, the video upload 
 ## Links
 - **Live site:** https://heat-half-life.vercel.app
 - **Code:** https://github.com/Abrar5510/heat-half-life
-- **Video:** *(upload the file from `video/out/` to YouTube or Vimeo, then paste the link here)*
+- **Video:** *(upload `video/out/heat-half-life-demo.mp4` to YouTube or Vimeo, then paste the link here)*
 
 ## Name
 Heat Half-Life
@@ -31,7 +31,7 @@ It is **not** an SOS tool. It never calls anyone or shares your location. Your p
 - **Frostbite:** NWS/Environment Canada wind chill and frostbite-time bands. **Sleeping bags:** ISO 23537 comfort and limit ratings, and pad R-values.
 - **Indoor danger lines:** WHO 2018 and the UK Cold Weather Plan.
 - **Weather:** Open-Meteo (free, no key): live forecasts, up to 16 days ahead, and the 2021 archive.
-- 42 automated tests (`npm test`). Every number is a range, and anything that is a guess is labeled "rough guess".
+- 43 automated tests (`npm test`). Every number is a range, and anything that is a guess is labeled "rough guess".
 
 ### What I made vs. what AI and tools did
 **My decisions:**
@@ -47,7 +47,7 @@ It is **not** an SOS tool. It never calls anyone or shares your location. Your p
 
 ### What I learned
 - A single exact number would be a lie. Real homes and clothes vary, so a range with honest labels is better than a precise-looking guess.
-- Checking against a reference solver caught real bugs in my port, and checking the *plausibility* of the answers caught a bigger one: my first version said you'd be in danger within an hour on a mild day. The physics was right, and my labels and inputs were not.
+- Testing against a reference solver shows the maths is right, but the answers also have to make sense. My first version said you'd be in danger in about an hour on a mild day. The physics was right, and my inputs and labels were not.
 - Cold safety is mostly about the next few hours, so an app should show that clock and what changes it.
 - The strongest move changes with the situation: one room for a house, getting out of the wind outdoors.
 
@@ -61,3 +61,22 @@ html, css, javascript, vercel, open-meteo, iso-11079, claude-code
 
 ## Under-18 reminder
 The free .xyz domain code arrives by email after you submit. A parent or guardian must register it.
+
+## Before you press submit (checklist from CHALLENGE.md)
+| Requirement | State |
+|---|---|
+| Working project | ✅ live site above |
+| Demo video, 3–5 minutes | ✅ file rendered · ⬜ **you** upload it and check the link plays in a private window |
+| Link to code | ✅ public GitHub repo |
+| Working live link | ✅ checked after the last push |
+| Description: does / built with / learned / tools and what you wrote | ✅ sections above |
+| Submitted before **Dec 20, 4:00 PM CST** (**Dec 21, 3:00 AM PKT**) | ⬜ **you** |
+| Eligibility: age 13–18, team of 1–4, built after the hackathon began | ⬜ **you** confirm |
+| No address, school, phone or passwords in anything public | ⬜ **you** skim the video and repo |
+
+## Your steps, in order
+1. Watch `video/out/heat-half-life-demo.mp4` all the way through. You're the one presenting it, so change anything that doesn't sound like you (edit `video/script.json`, then ask Claude to re-render).
+2. Upload it to YouTube (unlisted is fine) or Vimeo.
+3. Read the description above and make sure every "I" statement is true for you.
+4. Submit on Devpost.
+5. When the .xyz code arrives by email, ask a parent or guardian to register the domain.

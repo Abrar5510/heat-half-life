@@ -1,0 +1,152 @@
+[
+ {
+  "id": "s00",
+  "kind": "title",
+  "text": "Your place. Your gear. Your people. This is Heat Half-Life: how long until the cold gets dangerous, and what buys you more time."
+ },
+ {
+  "id": "s01",
+  "kind": "card",
+  "title": "Averages don't keep you warm",
+  "sub": "A drafty old house, a three-season sleeping bag and a seven-year-old are not average.",
+  "text": "Winter safety advice is full of averages. But a drafty old house, a three-season sleeping bag and a seven-year-old are not average. Heat Half-Life uses yours."
+ },
+ {
+  "id": "s02",
+  "kind": "shots",
+  "label": "Act 1 · Before you go",
+  "shots": [
+   "a1-when",
+   "a1-people"
+  ],
+  "text": "First, before you go. Say a family is camping near Flagstaff, Arizona. I pick the place and the start time, choose a tent, and describe who's coming and what they sleep in. Zara is a child, and her three-season bag has a comfort rating of thirty-two degrees."
+ },
+ {
+  "id": "s03",
+  "kind": "shots",
+  "label": "Act 1 · Before you go",
+  "shots": [
+   "a1-hero",
+   "a1-chart"
+  ],
+  "text": "The live forecast says the night drops to ten degrees outside. The app runs the tent's cooling and compares it to each bag's own label rating. And it tells me: Zara's bag falls short at about three in the morning. Not on average. At three a.m."
+ },
+ {
+  "id": "s04",
+  "kind": "shots",
+  "label": "Act 1 · Before you go",
+  "shots": [
+   "a1-gear"
+  ],
+  "text": "The gear check adds that below freezing, a sleeping pad needs an R-value of five or more."
+ },
+ {
+  "id": "s05",
+  "kind": "shots",
+  "label": "Act 1 · Fixing it",
+  "shots": [
+   "a1-fix-people",
+   "a1-fix-hero"
+  ],
+  "text": "So I swap Zara's bag for a winter bag, and add a winter pad. The clock jumps by almost four hours, to seven in the morning. And now Mom is first at risk, because her three-season bag has the same problem. That's the group view: it tells you who needs to act first."
+ },
+ {
+  "id": "s06",
+  "kind": "shots",
+  "label": "Act 2 · Right now",
+  "shots": [
+   "a2-hero"
+  ],
+  "text": "Now, right now. This is a replay of a real disaster: the February twenty twenty-one Texas freeze, with the real weather from Austin. A family of four is at home with the power out. Nani is the most vulnerable. The app says she reaches the danger line in between six and thirteen hours, and gets too cold in about one and a half to three. It's a range, because I don't pretend to know exactly how well this house holds heat."
+ },
+ {
+  "id": "s07",
+  "kind": "shots",
+  "label": "Act 2 · Right now",
+  "shots": [
+   "a2-chart"
+  ],
+  "text": "The chart shows the temperature inside, the best and worst case, and the health lines from the World Health Organization and the U K Cold Weather Plan."
+ },
+ {
+  "id": "s08",
+  "kind": "shots",
+  "label": "Act 2 · What buys time",
+  "shots": [
+   "a2-moves",
+   "a2-hero-after"
+  ],
+  "text": "What buys more time? I tap one move: everyone in one room, doors shut. The model changes the heat loss and recomputes. That's an hour and forty-one more minutes. It isn't a number I typed in. Nani's danger window moves from six and a half hours to eight."
+ },
+ {
+  "id": "s09",
+  "kind": "shots",
+  "label": "Act 2 · Who is at risk first",
+  "shots": [
+   "a2-group"
+  ],
+  "text": "The group view ranks everyone. Nani and Zara come first. The two healthy adults have more than twice as long. That's who to move to the warm room first."
+ },
+ {
+  "id": "s10",
+  "kind": "shots",
+  "label": "Your place, measured",
+  "shots": [
+   "a3-calibrate"
+  ],
+  "text": "The presets are rough guesses, and the app says so. But you can measure your own house. Read a thermometer twice, an hour apart, and it works out how fast your place really cools, with an honest range."
+ },
+ {
+  "id": "s11",
+  "kind": "shots",
+  "label": "Outdoors and in a car",
+  "shots": [
+   "a4-hero",
+   "a4-frost",
+   "a4-car-hero",
+   "a4-safety"
+  ],
+  "text": "It works outdoors too, with wind chill and frostbite times from Environment Canada. And in a stuck car, where it shows a carbon monoxide warning, and never tells anyone to heat with a stove. It is deliberately not an S O S tool. It never calls anyone, and never shares your location."
+ },
+ {
+  "id": "s12",
+  "kind": "card",
+  "title": "How it works",
+  "bullets": [
+   "Plain JavaScript, no framework, no build step",
+   "Shelter: Newton's law of cooling, solved each hour",
+   "Body: ISO 11079 heat balance, ported to JavaScript",
+   "Checked against 144 reference results · 43 tests pass",
+   "Weather: Open-Meteo · Works offline once you save a plan"
+  ],
+  "text": "Under the hood, it's plain JavaScript with no framework. The shelter is Newton's law of cooling. The body model is a port of the I S O eleven oh seven nine heat balance, checked against a hundred and forty-four results from the reference solver, with forty-three automated tests. And it works offline once you save a plan."
+ },
+ {
+  "id": "s13",
+  "kind": "card",
+  "title": "What I made, and what AI did",
+  "bullets": [
+   "Me: the idea, the rule that it is never an emergency-calling tool, the four situations, the demo",
+   "Claude, an AI: most of the code and tests, under my direction",
+   "The voiceover is AI-generated too"
+  ],
+  "text": "I chose the idea, the rule that it must never be an emergency-calling tool, the four situations, and the demo. Claude, an AI, wrote most of the code under my direction, and this voiceover is A I generated too."
+ },
+ {
+  "id": "s14",
+  "kind": "card",
+  "title": "What I learned",
+  "bullets": [
+   "A single exact number would be a lie, so every answer is a range",
+   "Correct maths can still give a wrong answer: check that it makes sense",
+   "The best advice is the clock, plus what changes it"
+  ],
+  "text": "What did I learn? A single exact number would be a lie, so every answer is a range. Checking that answers make sense matters as much as checking the maths. My first version said danger in about an hour on a mild day. The physics was right, but my inputs and labels were wrong. And the most useful advice is the clock, plus what changes it."
+ },
+ {
+  "id": "s15",
+  "kind": "title",
+  "closing": true,
+  "text": "Heat Half-Life. Your place. Your gear. Your people. Try it at heat half life dot vercel dot app."
+ }
+]

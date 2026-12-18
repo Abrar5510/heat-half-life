@@ -119,3 +119,13 @@ test('levels are named honestly: indoors "Danger", on the body "Past the safe li
   assert.equal(runScenario({ situation: 'home', weather: weather(-5), people }).levels.danger, 'Danger');
   assert.equal(runScenario({ situation: 'outdoors', weather: weather(-5), people }).levels.danger, 'Past the safe limit');
 });
+
+test('running the engine 10 min an hour buys real time for someone sitting in a car', () => {
+  const people = [{ name: 'Sam', type: 'adult', clo: wearing }];
+  const input = { situation: 'car', weather: weather(-10, 3), people };
+  const gain = moveGains(input).find(m => m.id === 'engine');
+  // Worst case (leaky car) is past the limit inside the first hour, before the engine can matter much.
+  assert.ok(gain.bestGainH > 1, `best case only gained ${gain.bestGainH} h`);
+  const mild = runScenario({ ...input, weather: weather(3, 3), moves: ['engine'] });
+  assert.equal(mild.first.danger.worst, null);
+});

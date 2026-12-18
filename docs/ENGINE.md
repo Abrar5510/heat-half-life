@@ -50,7 +50,7 @@ Each move changes a model input; the scenario is rerun and the effect is the dif
 |---|---|---|
 | One room, doors shut | home | UA × 0.25 (¼ of the walls), time constant unchanged, so body heat warms less air |
 | Blankets over the windows | home | UA × 0.9 (rough guess) |
-| Run the engine 10 min/h | car | cabin reheated to 20 °C each hour (CDC advice; rough model) |
+| Run the engine 10 min/h | car | cabin reheated to 20 °C each hour (CDC advice; rough model). The car's body model uses each hour's exact average temperature. |
 | Add one more layer | car, outdoors | +0.36 clo (ASHRAE: thick long-sleeve shirt) |
 | Get out of the wind | outdoors | wind → 0 (body model clamps to ISO's 0.4 m/s minimum) |
 | Keep moving | outdoors | 2.0 met, 0.9 m/s walking (ASHRAE) |

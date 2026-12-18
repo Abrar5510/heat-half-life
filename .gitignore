@@ -6,3 +6,9 @@ video/build/
 video/.venv/
 .vercel
 .env*
+video/node_modules/
+video/out/
+video/hf/
+video/shots/
+video/audio/
+video/timing.json

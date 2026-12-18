@@ -47,7 +47,7 @@ async function getJSON(url) {
   try {
     res = await fetch(url);
   } catch {
-    throw new Error("Couldn't reach the weather service. Check your connection, or use a saved plan.");
+    throw Object.assign(new Error("Couldn't reach the weather service. Check your connection."), { offline: true });
   }
   if (!res.ok) throw new Error(`The weather service had a problem (${res.status}). Try again in a minute.`);
   return res.json();

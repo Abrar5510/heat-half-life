@@ -51,6 +51,17 @@ export function simulate({ start, outdoor, tau, ua, gainW, reheatTo = null }) {
   return temps;
 }
 
+/** Exact average air temperature within each hour (length = outdoor.length). Unlike the end-of-hour values,
+ *  this includes the warm part of the hour after a reheat (running a car engine). */
+export function hourlyMeans({ start, outdoor, tau, ua, gainW, reheatTo = null }) {
+  const temps = simulate({ start, outdoor, tau, ua, gainW, reheatTo });
+  return outdoor.map((tOut, i) => {
+    const eq = tOut + gainW / ua;
+    const from = reheatTo === null ? temps[i] : Math.max(temps[i], reheatTo);
+    return eq + tau * (from - temps[i + 1]);
+  });
+}
+
 /** Hours until `temps` first drops below `threshold` (interpolated), 0 if already below, null if never. */
 export function crossing(temps, threshold) {
   if (temps[0] < threshold) return 0;

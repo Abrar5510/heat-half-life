@@ -27,7 +27,7 @@ No build step, and no dependencies.
 
 ```bash
 npm start      # serves http://localhost:8123
-npm test       # 42 tests
+npm test       # 43 tests
 ```
 
 ## How it works

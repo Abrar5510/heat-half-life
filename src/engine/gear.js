@@ -35,10 +35,10 @@ export function cloOf(selectedIds) {
 
 /** Example bag ratings (typical label values). Users can enter their own bag's label numbers. */
 export const BAG_EXAMPLES = [
-  { id: 'summer', label: 'Summer bag (comfort 10 °C, limit 5 °C)', comfortC: 10, limitC: 5 },
-  { id: 'three-season', label: 'Three-season bag (comfort 0 °C, limit −6 °C)', comfortC: 0, limitC: -6 },
-  { id: 'winter', label: 'Winter bag (comfort −9 °C, limit −16 °C)', comfortC: -9, limitC: -16 },
-  { id: 'none', label: 'Blankets only (rough guess: comfort 15 °C, limit 10 °C)', comfortC: 15, limitC: 10 },
+  { id: 'summer', label: 'Summer bag', comfortC: 10, limitC: 5 },
+  { id: 'three-season', label: 'Three-season bag', comfortC: 0, limitC: -6 },
+  { id: 'winter', label: 'Winter bag', comfortC: -9, limitC: -16 },
+  { id: 'none', label: 'Blankets only', guess: true, comfortC: 15, limitC: 10 },
 ];
 
 export const PAD_EXAMPLES = [

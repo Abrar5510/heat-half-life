@@ -57,7 +57,7 @@ const padOf = p => PAD_EXAMPLES.find(x => x.id === p.padId)?.r ?? 2;
 function engineInput(s = state) {
   const clo = cloOf(s.clothing);
   return {
-    situation: s.situation, weather: s.weather, activity: s.activity, moves: s.moves, travelMin: s.travelMin,
+    situation: s.situation, weather: s.weather, activity: s.situation === 'outdoors' ? s.activity : undefined, moves: s.moves, travelMin: s.travelMin,
     startC: s.startC ?? undefined,
     preset: s.preset, tauRange: s.calibrations[s.situation]?.range ?? null,
     people: s.people.map(p => ({ name: p.name.trim() || 'Someone', type: p.type, clo, bag: bagOf(p), padR: padOf(p) })),
@@ -65,7 +65,10 @@ function engineInput(s = state) {
 }
 
 // ---------- weather ----------
+let latestRequest = 0; // only the newest request may change the page
+
 async function loadWeather() {
+  const request = ++latestRequest;
   setStatus('Loading the weather…', false);
   try {
     let weather;
@@ -74,12 +77,15 @@ async function loadWeather() {
       if (!state.place) throw new Error('Type a city and press Go, or use your location.');
       weather = state.mode === 'now' ? await fetchNow(state.place) : await fetchPlan(state.place, state.planStart);
     }
+    if (request !== latestRequest) return;
     setStatus('', false);
     setState({ weather, moves: [] });
   } catch (err) {
-    const saved = readSaved();
+    if (request !== latestRequest) return;
+    const saved = err.offline ? readSaved() : null;
     if (!saved) return setStatus(err.message, true);
     setState(Object.fromEntries(SAVED_FIELDS.map(k => [k, saved[k]])), { people: true });
+    fillSettings();
     setStatus(`${err.message} Showing the plan you saved on ${new Date(saved.savedAt).toLocaleString()}.`, true);
   }
 }
@@ -92,6 +98,13 @@ function readSaved() {
   } catch {
     return null;
   }
+}
+
+/** Put the form fields back in step with the state (after restoring a saved plan). */
+function fillSettings() {
+  $('#start').value = state.startC === null ? '' : Math.round(toDisp(state.startC, state.unit));
+  $('#preset').value = state.preset;
+  $('#activity').value = state.activity;
 }
 
 function savePlan() {
@@ -205,7 +218,7 @@ function render() {
   $('#cal-reset').hidden = !state.calibrations[situation];
   renderCalibration();
   if (!state.weather) {
-    $('#hero').innerHTML = '<p class="muted">Choose a place to see the clock.</p>';
+    clearResults();
     return;
   }
   renderResults();
@@ -213,11 +226,20 @@ function render() {
 
 function renderCalibration() {
   const c = state.calibrations[state.situation];
-  if (!c) return;
+  if (!c) {
+    if ($('#cal-msg').textContent.startsWith('Measured')) setCalMessage('');
+    return;
+  }
   const [lo, hi] = c.range;
-  const unit = state.situation === 'home' ? 'h' : 'h';
   const wide = hi / lo > 3 ? ' The range is wide: wait longer between readings to narrow it.' : '';
-  setCalMessage(`Measured: it cools with a time constant of about ${Math.round(c.tau * 10) / 10} ${unit} (${Math.round(lo * 10) / 10}–${Math.round(hi * 10) / 10} ${unit}). The guesses are ignored now.${wide}`);
+  setCalMessage(`Measured: it cools with a time constant of about ${Math.round(c.tau * 10) / 10} h (${Math.round(lo * 10) / 10}–${Math.round(hi * 10) / 10} h). The guesses are ignored now.${wide}`);
+}
+
+function clearResults() {
+  $('#hero').innerHTML = '<p class="muted">Choose a place to see the clock.</p>';
+  for (const sel of ['#moves', '#group', '#extra', '#safety', '#legend', '#wx-summary']) $(sel).innerHTML = '';
+  const canvas = $('#chart');
+  canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
 }
 
 function renderResults() {
@@ -264,7 +286,7 @@ function bind() {
   }));
   document.querySelectorAll('[name="situation"]').forEach(r => r.addEventListener('change', e => {
     setState({ situation: e.target.value, moves: [], startC: e.target.value === 'tent' ? null : e.target.value === 'car' ? 18 : 20 }, { people: true });
-    $('#start').value = state.startC === null ? '' : Math.round(toDisp(state.startC, state.unit));
+    fillSettings();
   }));
   $('#city-form').addEventListener('submit', e => {
     e.preventDefault();

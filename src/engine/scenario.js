@@ -6,7 +6,7 @@
 //   outdoors  the weather → the person's body, ISO 11079, plus frostbite   (body model)
 // Every result is a range (worst to best), because the inputs are never exact.
 
-import { SHELTERS, SHELTER_ACTIVITY_MET, bodyHeatW, shelterParams, simulate, crossing } from './shelter.js';
+import { SHELTERS, SHELTER_ACTIVITY_MET, bodyHeatW, shelterParams, simulate, hourlyMeans, crossing } from './shelter.js';
 import { bodyTimes } from './body.js';
 import { frostbiteOutlook } from './windchill.js';
 import { EXTRA_LAYER_CLO, CLO_UNCERTAINTY, padWarnings } from './gear.js';
@@ -41,7 +41,7 @@ export const ACTIVITIES = {
 export const MOVES = {
   oneRoom: { situations: ['home'], label: 'Everyone in one room, doors shut' },
   blankets: { situations: ['home'], label: 'Blankets over the windows' },
-  engine: { situations: ['car'], label: 'Run the engine 10 min each hour (exhaust clear)' },
+  engine: { situations: ['car'], label: 'Run the engine 10 min each hour, exhaust clear (rough guess)' },
   addLayer: { situations: ['car', 'outdoors'], label: 'Add one more layer' },
   outOfWind: { situations: ['outdoors'], label: 'Get out of the wind' },
   keepMoving: { situations: ['outdoors'], label: 'Keep moving (walk)' },
@@ -58,8 +58,6 @@ export const LEVEL_NAMES = {
   car: { caution: 'Getting cold', danger: 'Past the safe limit' },
   outdoors: { caution: 'Getting cold', danger: 'Past the safe limit' },
 };
-const average = (a, b) => (a + b) / 2;
-const hourMeans = temps => temps.slice(1).map((t, i) => average(t, temps[i]));
 const orderKey = h => (h === null ? Infinity : h);
 
 function validate({ situation, weather, people }) {
@@ -79,8 +77,12 @@ function shelterAir(input, moves) {
   const [tauLo, tauHi] = (tauRange ?? SHELTERS[situation].presets[preset] ?? SHELTERS[situation].presets.average)
     .map(t => t * params.tauScale);
   const start = input.startC ?? DEFAULT_START_C[situation] ?? weather.tempC[0] + gainW / params.ua;
-  const sim = tau => simulate({ start, outdoor: weather.tempC, tau, ua: params.ua, gainW, reheatTo: params.reheatTo });
-  return { worst: sim(tauLo), best: sim(tauHi), mid: sim(Math.sqrt(tauLo * tauHi)) };
+  const run = tau => ({ start, outdoor: weather.tempC, tau, ua: params.ua, gainW, reheatTo: params.reheatTo });
+  const sim = tau => simulate(run(tau));
+  return {
+    worst: sim(tauLo), best: sim(tauHi), mid: sim(Math.sqrt(tauLo * tauHi)),
+    means: { worst: hourlyMeans(run(tauLo)), best: hourlyMeans(run(tauHi)) },
+  };
 }
 
 function homePerson(person, air) {
@@ -129,7 +131,7 @@ export function runScenario(input) {
     if (situation === 'home') result = homePerson(person, air);
     else if (situation === 'tent') result = tentPerson(person, air);
     else if (situation === 'car') {
-      result = bodyPerson(person, { airWorst: hourMeans(air.worst), airBest: hourMeans(air.best), wind: wind.map(() => 0), rh: weather.rh, activity, extraClo });
+      result = bodyPerson(person, { airWorst: air.means.worst, airBest: air.means.best, wind: wind.map(() => 0), rh: weather.rh, activity, extraClo });
     } else {
       result = bodyPerson(person, { airWorst: weather.tempC, airBest: weather.tempC, wind, rh: weather.rh, activity, extraClo });
     }
@@ -151,15 +153,19 @@ function tentWarnings(people, air) {
   return padWarnings(lowestPad, minAir);
 }
 
-/** For each move available here: how many hours it adds to the first danger time (worst case). */
+/** For each move available here: how many hours it adds to the first danger time, in the worst and best case. */
 export function moveGains(input) {
   const active = new Set(input.moves ?? []);
-  const firstDanger = ids => orderKey(runScenario({ ...input, moves: ids }).first.danger.worst);
+  const firstDanger = ids => {
+    const { worst, best } = runScenario({ ...input, moves: ids }).first.danger;
+    return { worst: orderKey(worst), best: orderKey(best) };
+  };
+  const difference = (a, b) => (Number.isNaN(a - b) ? 0 : a - b); // never − never = no change
   return Object.entries(MOVES)
     .filter(([, m]) => m.situations.includes(input.situation))
     .map(([id, m]) => {
       const without = [...active].filter(x => x !== id);
-      const gainH = firstDanger([...without, id]) - firstDanger(without);
-      return { id, label: m.label, on: active.has(id), gainH: Number.isNaN(gainH) ? 0 : gainH };
+      const [after, before] = [firstDanger([...without, id]), firstDanger(without)];
+      return { id, label: m.label, on: active.has(id), gainH: difference(after.worst, before.worst), bestGainH: difference(after.best, before.best) };
     });
 }

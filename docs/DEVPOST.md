@@ -18,11 +18,11 @@ How long until the cold gets dangerous, and what buys you more time.
 ### What it does
 Heat Half-Life is a website that answers one question: **how long until the cold gets dangerous for the people I'm with, and what buys more time?**
 
-Most winter-safety tools give averages and tips. This one uses **your place, your gear and your people**. Pick where you'll be (home with the power out, a stuck car, a tent, or outdoors), add who's with you (older adult, child, healthy adult) and what they're wearing or sleeping in, and it shows a countdown as a *range* from worst to best case, with clock times, a chart and a "who is at risk first" list.
+Most winter-safety tools give averages and tips. This one uses **your place, your gear and your people**. It is built to be used in a hurry, in the dark: three taps, one question per screen (what is happening, who is with you, how cold it is outside; a tapped temperature works with no signal). Then a **live clock** counts down to the danger line for whoever is at risk first. It shows the worst case in big type, because that's the safe number to plan on, with the best case beside it. A **Do this now** list shows how much time each step buys, and ticking one makes the clock jump. Every person gets a card showing who is at risk first. An Emergency call button and first aid for danger signs are in the top bar on every screen.
 
-You can use it **before you go** (check a trip's forecast: will this sleeping bag be enough at 3 AM?) or **right now** (a live forecast for your city). Every "move that buys time" shows how many minutes or hours it adds, and that number is recomputed from the model, not typed in. A built-in replay of the 2021 Texas freeze shows it on a real disaster.
+You can use it **before you go** (check a trip's forecast: will this sleeping bag be enough at 3 AM?) or **right now** (a live forecast for your city). A checklist step that buys time shows how many minutes or hours it adds, and that number is recomputed from the model, not typed in. A built-in replay of the 2021 Texas freeze shows it on a real disaster.
 
-It is **not** an SOS tool. It never calls anyone or shares your location. Your phone's own SOS is the right way to get help.
+It is **not** an SOS tool. It never calls on its own, alerts anyone or tracks you. A "Call emergency services" button opens your dialer (911 in the Americas, 112 elsewhere); you still have to press call.
 
 ### How we built it
 - Plain HTML, CSS and JavaScript (ES modules). No framework and no build step. Hosted on Vercel from a public GitHub repo.
@@ -31,13 +31,13 @@ It is **not** an SOS tool. It never calls anyone or shares your location. Your p
 - **Frostbite:** NWS/Environment Canada wind chill and frostbite-time bands. **Sleeping bags:** ISO 23537 comfort and limit ratings, and pad R-values.
 - **Indoor danger lines:** WHO 2018 and the UK Cold Weather Plan.
 - **Weather:** Open-Meteo (free, no key): live forecasts, up to 16 days ahead, and the 2021 archive.
-- 43 automated tests (`npm test`). Every number is a range, and anything that is a guess is labeled "rough guess".
+- 44 automated tests (`npm test`). Every number is a range, and anything that is a guess is labeled "rough guess".
 
 ### What I made vs. what AI and tools did
 **My decisions:**
 - I chose the idea (a countdown that uses your own place, gear and people) over five other ideas.
 - I widened it from "home only" to any situation: home, car, tent and outdoors.
-- I decided it must **not** be an SOS or emergency-calling tool.
+- I decided it must **not** be an SOS tool: it never calls on its own, alerts anyone or tracks you. I kept one button that opens the dialer for emergency services, labelled so it makes sense outside the US.
 - I wanted both moments, before you go and right now, and the pitch "Your place. Your gear. Your people."
 - I chose the demo story (a whole household in the 2021 Texas freeze), °F with a °C toggle, the group view, Vercel, and the AI voiceover.
 
@@ -66,7 +66,7 @@ The free .xyz domain code arrives by email after you submit. A parent or guardia
 | Requirement | State |
 |---|---|
 | Working project | ✅ live site above |
-| Demo video, 3–5 minutes | ✅ file rendered · ⬜ **you** upload it and check the link plays in a private window |
+| Demo video, 3–5 minutes | ⬜ the rendered file shows the **old screens** (before Dec 18); re-record, then upload and check the link |
 | Link to code | ✅ public GitHub repo |
 | Working live link | ✅ checked after the last push |
 | Description: does / built with / learned / tools and what you wrote | ✅ sections above |

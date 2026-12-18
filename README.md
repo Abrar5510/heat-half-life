@@ -9,7 +9,9 @@ Built for [Hackstead: Winterfest](https://hackstead.devpost.com/) (theme: Winter
 - **Submission text:** [docs/DEVPOST.md](docs/DEVPOST.md)
 
 ## What it is
-A website that gives a countdown, as a range from worst to best case, for how long until the cold becomes dangerous for the people with you. It works for:
+Three taps, one question per screen: **what is happening** (home, car, outside, tent), **who is with you**, **how cold it is outside**. Then a live clock counts down to the danger line for whoever is at risk first, and a "Do this now" list shows how much time each step buys. Tick one and the clock jumps. An Emergency call button and first aid for danger signs sit in the top bar on every screen. With no signal, tap a temperature and it still works.
+
+It is a website that gives a countdown (the worst case in big type, with the best case beside it) for how long until the cold becomes dangerous for the people with you. It works for:
 
 | Where | What is modeled |
 |---|---|
@@ -18,16 +20,16 @@ A website that gives a countdown, as a range from worst to best case, for how lo
 | ⛺ In a tent | tent air against each person's sleeping-bag rating, plus a pad check |
 | 🥾 Outdoors | how fast you lose heat in the wind, plus frostbite times |
 
-Use it **before you go** (a forecast for a trip) or **right now** (a live forecast). Each "move that buys time" is recomputed by the model. There's a replay of the real 2021 Texas freeze. It can be saved for offline use.
+Use it **right now** (a live forecast, or your own temperature reading) or **before you go** (a forecast for a trip). Ticking a step that buys time recomputes the clock. There's a replay of the real 2021 Texas freeze. It can be saved for offline use.
 
-**It is not an SOS tool.** It never calls anyone, alerts contacts or shares your location. Use your phone's own SOS for that.
+**It is not an SOS tool.** It never calls on its own, alerts contacts or tracks you; your location is only used to fetch the weather. A "Call emergency services" button opens your dialer with 911 in the Americas and 112 elsewhere.
 
 ## Run it
 No build step, and no dependencies.
 
 ```bash
 npm start      # serves http://localhost:8123
-npm test       # 43 tests
+npm test       # 44 tests
 ```
 
 ## How it works

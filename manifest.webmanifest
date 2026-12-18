@@ -4,7 +4,7 @@
   "description": "How long until the cold gets dangerous, and what buys you more time.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#dfeaf2",
-  "theme_color": "#102a43",
+  "background_color": "#0a1520",
+  "theme_color": "#0a1520",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

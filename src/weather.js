@@ -31,6 +31,22 @@ export function parseHourly(json, place) {
   return { place, times: h.time, tempC: h.temperature_2m, rh: h.relative_humidity_2m, windMs: h.wind_speed_10m };
 }
 
+export const CALM_MS = 4; // a typical breeze (about 9 mph)
+export const WINDY_MS = 11; // about 25 mph
+const FLAT_RH = 70;
+
+/** No signal: hold one temperature the person read or guessed, hour by hour from this local hour.
+ *  ponytail: flat temperature and wind, no night-time drop; a real forecast replaces it when there is signal. */
+export function flatWeather(tempC, windMs = CALM_MS, now = new Date()) {
+  const local = now.getTime() - now.getTimezoneOffset() * 60000; // wall-clock time, written as if UTC
+  const fill = v => Array(NOW_HOURS).fill(v);
+  return {
+    place: 'Your own reading · held steady (no forecast)',
+    times: Array.from({ length: NOW_HOURS }, (_, h) => `${new Date(local + h * 3600e3).toISOString().slice(0, 13)}:00`),
+    tempC: fill(tempC), windMs: fill(windMs), rh: fill(FLAT_RH),
+  };
+}
+
 /** `hours` of weather starting at the hour that begins at `startIso` (local time, e.g. "2026-12-22T18:00"). */
 export function sliceFrom(weather, startIso, hours) {
   const start = weather.times.findIndex(t => t >= startIso);

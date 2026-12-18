@@ -2,101 +2,146 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Heat Half-Life: how long until the cold gets dangerous</title>
   <meta name="description" content="Your place. Your gear. Your people. How long until the cold gets dangerous, and what buys you more time.">
-  <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#102a43">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a1520">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Heat Half-Life</h1>
-      <p class="tag">How long until the cold gets dangerous, and what buys you more time.</p>
-    </div>
-    <button id="unit" class="ghost" aria-label="Switch temperature units">°C</button>
+  <header class="bar">
+    <a class="brand" href="#where" data-go="where"><span class="flake" aria-hidden="true">❄</span> Heat Half-Life</a>
+    <button id="unit" class="unit" type="button" aria-label="Switch temperature units">°C</button>
+    <a class="call js-call" href="tel:112">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+      Emergency
+    </a>
   </header>
 
   <main>
-    <p class="disclaimer">This is a planning aid, not an emergency service. <strong>It never calls anyone or shares your location.</strong> In an emergency, call your local emergency number or use your phone's SOS.</p>
-    <section class="scenario" aria-labelledby="h-scenario">
-      <h2 id="h-scenario" class="sr-only">Your situation</h2>
-      <div class="pick">
-        <span class="pick-label" aria-hidden="true">When</span>
-        <div class="seg" role="radiogroup" aria-label="When">
-          <label><input type="radio" name="mode" value="plan"><span>Before you go</span></label>
-          <label><input type="radio" name="mode" value="now"><span>Right now</span></label>
-          <label><input type="radio" name="mode" value="replay" checked><span>Replay: Texas freeze, 2021</span></label>
-        </div>
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <!-- 1. Where -->
+    <section class="step" data-step="where" aria-labelledby="h-where">
+      <p class="pitch">How long until the cold gets dangerous for <em>your</em> people, and what buys you more time.</p>
+      <h1 id="h-where" tabindex="-1">What is happening?</h1>
+      <div class="tiles">
+        <button type="button" class="tile" data-situation="home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+          <span>Power is out at home</span>
+        </button>
+        <button type="button" class="tile" data-situation="car">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15l1.5-5a2 2 0 0 1 1.9-1.5h9.2a2 2 0 0 1 1.9 1.5L20 15"/><rect x="3" y="15" width="18" height="4" rx="1"/><circle cx="7" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>
+          <span>Stuck in a car</span>
+        </button>
+        <button type="button" class="tile" data-situation="outdoors">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg>
+          <span>Stuck outside</span>
+        </button>
+        <button type="button" class="tile" data-situation="tent">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 12 4l9 16z"/><path d="M9 20l3-6 3 6"/></svg>
+          <span>In a tent</span>
+        </button>
       </div>
-      <div class="pick">
-        <span class="pick-label" aria-hidden="true">Where</span>
-        <div class="seg" role="radiogroup" aria-label="Where">
-          <label><input type="radio" name="situation" value="home" checked><span>Home, power out</span></label>
-          <label><input type="radio" name="situation" value="car"><span>Stuck in a car</span></label>
-          <label><input type="radio" name="situation" value="tent"><span>In a tent</span></label>
-          <label><input type="radio" name="situation" value="outdoors"><span>Outdoors</span></label>
-        </div>
+      <button type="button" class="signs-link" data-open="signs">Confused, very sleepy, numb skin, or dizzy near a heater? <strong>What to do now</strong></button>
+      <div class="alt">
+        <button type="button" id="replay" class="ghost">▶ Try a real example: the 2021 Texas freeze</button>
+        <button type="button" id="open-saved" class="ghost" hidden>Open my saved plan</button>
       </div>
-      <form id="city-form" class="row" data-mode="now plan" hidden>
-        <label class="grow">Place <input id="city" type="text" placeholder="City, e.g. Denver" autocomplete="off" maxlength="60"></label>
-        <button type="submit" class="primary">Go</button>
-        <button type="button" id="locate" class="ghost">Use my location</button>
-      </form>
-      <label class="start-time" data-mode="plan" hidden>Start of the trip <input id="plan-start" type="datetime-local"></label>
-      <p id="status" role="status" aria-live="polite"></p>
-      <p class="meta"><span id="place"></span> <span id="wx-summary"></span></p>
     </section>
 
-    <div class="layout">
-      <div class="answer">
-        <section class="result" aria-labelledby="h-result" aria-live="polite">
-          <h2 id="h-result" class="sr-only">Result</h2>
-          <div id="hero"><p class="muted">Loading the weather…</p></div>
-          <div class="save">
-            <button id="save" class="ghost" type="button">Save this plan for offline</button>
-            <span id="save-msg" class="muted" role="status"></span>
-          </div>
-        </section>
-
-        <section class="block" aria-labelledby="h-moves">
-          <h2 id="h-moves">What buys you more time</h2>
-          <p class="muted">Tap a move to see how much it changes the clock. Each number is recomputed from the model, not typed in.</p>
-          <div id="moves" class="moves"></div>
-        </section>
+    <!-- 2. Who -->
+    <section class="step" data-step="who" aria-labelledby="h-who" hidden>
+      <button type="button" class="back" data-go="where">‹ Back</button>
+      <p class="kicker">Step 2 of 3</p>
+      <h1 id="h-who" tabindex="-1">Who is with you?</h1>
+      <p class="hint">Whoever is most at risk sets the clock.</p>
+      <ul id="people" class="people"></ul>
+      <p class="add-label">Add someone</p>
+      <div class="add">
+        <button type="button" data-add="adult">+ Adult or teen</button>
+        <button type="button" data-add="child">+ Child</button>
+        <button type="button" data-add="older">+ Older adult</button>
+        <button type="button" data-add="chronic">+ Someone ill</button>
       </div>
+      <button type="button" id="who-next" class="primary wide">Next</button>
+    </section>
 
-      <div class="setup">
-        <section aria-labelledby="h-who">
-          <h2 id="h-who">Who and what gear</h2>
-          <ul id="people" class="people"></ul>
-          <button id="add" class="ghost">+ Add a person</button>
-          <fieldset data-situations="car outdoors">
-            <legend>What everyone is wearing</legend>
-            <div id="clothing"></div>
-          </fieldset>
-          <label data-situations="outdoors">Activity <select id="activity"></select></label>
-        </section>
+    <!-- 3. Cold -->
+    <section class="step" data-step="cold" aria-labelledby="h-cold" hidden>
+      <button type="button" class="back" data-go="who">‹ Back</button>
+      <p class="kicker">Step 3 of 3</p>
+      <h1 id="h-cold" tabindex="-1">How cold is it outside?</h1>
+      <p class="hint">Tap the closest. Works with no signal.</p>
+      <div id="chips" class="chips"></div>
+      <div class="row">
+        <label class="switch"><input type="checkbox" id="windy"><span>Very windy</span></label>
+        <form id="temp-form" class="typed">
+          <label for="temp" class="sr-only">Type the outside temperature</label>
+          <input id="temp" type="number" step="1" placeholder="Or type it"><span class="unit-label">°F</span>
+          <button type="submit">Go</button>
+        </form>
+      </div>
+      <p class="or"><span>or use the real forecast</span></p>
+      <button type="button" id="locate" class="primary wide">Use my location</button>
+      <form id="city-form" class="city">
+        <label for="city" class="sr-only">City</label>
+        <input id="city" type="text" placeholder="Or type a city" autocomplete="off" maxlength="60">
+        <button type="submit">Go</button>
+      </form>
+      <button type="button" id="planning" class="text-btn" aria-pressed="false">Planning a trip? Pick a date</button>
+      <label class="start-time" data-mode="plan" hidden>Trip starts <input id="plan-start" type="datetime-local"></label>
+    </section>
 
-        <section aria-labelledby="h-shelter" data-situations="home car tent">
-          <h2 id="h-shelter">Your shelter</h2>
-          <div class="row">
-            <label data-situations="home car">Air temperature inside now <span class="with-unit"><input id="start" type="number" step="1" value="68"><span class="unit-label">°F</span></span></label>
-            <label id="preset-row">How well does it hold heat?
+    <!-- Result -->
+    <section class="step" data-step="result" aria-labelledby="h-result" hidden>
+      <h1 id="h-result" class="sr-only" tabindex="-1">Your countdown</h1>
+      <nav id="summary" class="summary" aria-label="Change your answers"></nav>
+      <div id="hero" class="hero" aria-live="polite"></div>
+
+      <section class="panel" aria-labelledby="h-todo">
+        <h2 id="h-todo">Do this now</h2>
+        <p class="hint">Tick each step. Watch the clock.</p>
+        <ol id="todo" class="todo"></ol>
+      </section>
+
+      <section class="panel" aria-labelledby="h-group">
+        <h2 id="h-group">Who is at risk first</h2>
+        <ul id="group" class="risk"></ul>
+      </section>
+
+      <div id="safety"></div>
+
+      <section class="panel" aria-labelledby="chart-title">
+        <h2 id="chart-title">The next hours</h2>
+        <canvas id="chart" role="img" aria-label="Chart of temperature over the next hours against the danger lines"></canvas>
+        <p id="legend" class="legend"></p>
+        <p id="wx-summary" class="hint"></p>
+      </section>
+
+      <div id="extra"></div>
+
+      <details class="panel" id="accuracy">
+        <summary>Make it more accurate</summary>
+        <div data-situations="home car tent">
+          <h3>Your shelter</h3>
+          <div class="fields">
+            <label data-situations="home car">Inside now <span class="with-unit"><input id="start" type="number" step="1" value="68"><span class="unit-label">°F</span></span></label>
+            <label id="preset-row">Holds heat
               <select id="preset">
-                <option value="drafty">Drafty (old or poorly sealed)</option>
+                <option value="drafty">Drafty (old)</option>
                 <option value="average" selected>Average</option>
-                <option value="tight">Tight (new or well insulated)</option>
+                <option value="tight">Tight (well insulated)</option>
               </select>
             </label>
           </div>
           <details>
-            <summary>Measure it instead of guessing (more accurate)</summary>
-            <p class="muted">Read an inside thermometer twice, 30 to 60 minutes apart, once the heat is off. Also note the outside temperature.</p>
-            <div class="row">
+            <summary>Measure your shelter instead of guessing</summary>
+            <p class="hint">With the heat off, read an inside thermometer twice, 30 to 60 minutes apart.</p>
+            <div class="fields">
               <label>First reading <span class="with-unit"><input id="cal-t1" type="number" step="0.1"><span class="unit-label">°F</span></span></label>
               <label>Second reading <span class="with-unit"><input id="cal-t2" type="number" step="0.1"><span class="unit-label">°F</span></span></label>
               <label>Minutes apart <input id="cal-min" type="number" min="1" step="1"></label>
@@ -104,33 +149,62 @@
             </div>
             <button id="calibrate" type="button">Use my readings</button>
             <button id="cal-reset" type="button" class="ghost" hidden>Go back to guesses</button>
-            <p id="cal-msg" class="muted" role="status"></p>
+            <p id="cal-msg" class="hint" role="status"></p>
           </details>
-        </section>
+        </div>
+        <fieldset data-situations="car outdoors">
+          <legend>What everyone is wearing</legend>
+          <div id="clothing" class="checks"></div>
+        </fieldset>
+        <label data-situations="outdoors">Activity <select id="activity"></select></label>
+      </details>
+
+      <div class="save">
+        <button id="save" class="ghost" type="button">Save for when there is no signal</button>
+        <span id="save-msg" class="hint" role="status"></span>
       </div>
-
-      <div class="detail">
-        <section class="block" aria-labelledby="chart-title">
-          <h2 id="chart-title">The next hours</h2>
-          <canvas id="chart" role="img" aria-label="Chart of temperature over the next hours against the danger lines"></canvas>
-          <p id="legend" class="legend muted"></p>
-        </section>
-
-        <section class="block" aria-labelledby="h-group">
-          <h2 id="h-group">Who is at risk first</h2>
-          <div id="group"></div>
-        </section>
-
-        <div id="extra"></div>
-        <div id="safety"></div>
-      </div>
-    </div>
+    </section>
   </main>
 
+  <dialog id="signs" aria-labelledby="h-signs">
+    <h2 id="h-signs">Danger signs</h2>
+    <a class="call-big js-call" href="tel:112">Call emergency services</a>
+    <details open>
+      <summary>Confused, very sleepy, or stopped shivering</summary>
+      <p><strong>Can be severe hypothermia. Call now.</strong> While you wait:</p>
+      <ol>
+        <li>Get them out of the wind and off the cold ground. Move them gently.</li>
+        <li>Swap wet clothes for dry blankets. Cover the head and neck.</li>
+        <li>Warm the chest, neck and groin first. Skin-to-skin helps.</li>
+        <li>Warm sweet drinks only if fully awake. No alcohol.</li>
+        <li>Not breathing? Start CPR until help arrives.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Headache, dizzy or sick near a heater, engine or generator</summary>
+      <p><strong>Can be carbon monoxide poisoning.</strong></p>
+      <ol>
+        <li>Get everyone into fresh air now. Wake anyone asleep.</li>
+        <li>Call for help once outside.</li>
+        <li>Do not go back in.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Numb, white, grey or waxy skin</summary>
+      <p><strong>Can be frostbite. Get medical help.</strong></p>
+      <ol>
+        <li>Get somewhere warm. Don't walk on frozen feet unless you must.</li>
+        <li>Warm it in warm (not hot) water or with body heat.</li>
+        <li>Don't rub it, and keep it away from fires and heaters: numb skin burns.</li>
+      </ol>
+    </details>
+    <form method="dialog"><button class="wide">Close</button></form>
+  </dialog>
+
   <footer>
-    <p><strong>How it works.</strong> Heat Half-Life models how fast a shelter cools (Newton's law of cooling) and how fast a clothed body loses heat (ISO 11079). Every answer is a range from worst to best case, because real homes, bags and clothes vary. Anything marked "rough guess" is exactly that. Details and sources are in the <a href="https://github.com/Abrar5510/heat-half-life/blob/main/docs/ENGINE.md">engine notes</a>.</p>
-    <p>Sources: WHO Housing and Health Guidelines 2018; UK Cold Weather Plan; ISO 11079 (via pythermalcomfort, MIT); Environment Canada wind chill; ISO 23537 sleeping-bag ratings; CDC winter safety; Jussila et al. 2017. Weather by <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Snow photo from <a href="https://polyhaven.com/a/snow_01">Poly Haven</a> (CC0). Type is Barlow (SIL OFL).</p>
-    <p>Not medical advice. Forecasts and models are approximate. Built for Hackstead: Winterfest.</p>
+    <p><strong>A planning aid, not an emergency service.</strong> It never calls on its own, alerts anyone or tracks you. Not medical advice.</p>
+    <p>How a shelter cools (Newton's law of cooling) and how a clothed body loses heat (ISO 11079). Every answer has a worst and best case. <a href="https://github.com/Abrar5510/heat-half-life/blob/main/docs/ENGINE.md">Engine notes and sources</a>.</p>
+    <p>ISO 11079 ported from pythermalcomfort (MIT). Weather by <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Snow photo: <a href="https://polyhaven.com/a/snow_01">Poly Haven</a> (CC0). Type: Barlow (SIL OFL). Built for Hackstead: Winterfest.</p>
   </footer>
 
   <script type="module" src="src/app.js"></script>

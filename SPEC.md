@@ -52,7 +52,7 @@ One idea: heat in minus heat out gives the time to a danger line. Only the shell
   - Shivering, hands, head and wet clothing aren't modeled.
   - All of this is stated in the UI.
 - **Level names:** indoors the levels are health lines (*Getting too cold*, *Danger*). On the body they are ISO's limits, so they're called *Getting cold* and *Past the safe limit*, because ISO's limit is a conservative exposure limit, not hypothermia.
-- **Default activity outdoors is walking** (a hike). Standing still is selectable and is much worse.
+- **Default activity outdoors is standing still** (changed Dec 18: the screen is for someone stuck, and assuming walking overstates the time left). Walking is a step to tick.
 
 ### Frostbite (outdoors)
 - **NWS wind chill:** `WC = 35.74 + 0.6215T − 35.75V^0.16 + 0.4275TV^0.16` (°F, mph; for T ≤ 50 °F and V ≥ 3 mph). Known answer: 0 °F at 15 mph = −19 °F.
@@ -102,6 +102,8 @@ One idea: heat in minus heat out gives the time to a danger line. Only the shell
 - Picked Heat Half-Life over five other ideas, for its originality.
 - Widened it from "home only" to **any situation**: home, car, tent, outdoors.
 - **Not an SOS tool.** The phone's SOS covers that.
+- **One "Call emergency services" button** (Dec 18): opens the dialer only; the label names no country's number.
+- **Reworked the execution** (Dec 18): the idea held up but the app was hard to use in a hurry. Now one question per screen (where → who → how cold), then a **live clock** that counts down in real time, with the worst case shown big and the best case beside it, person cards, and a "+time" pop when a step is ticked. Night (dark) theme; less text.
 - Wanted **both moments:** before you go and right now.
 - Pitch focus: "Your place. Your gear. Your people."
 - Demo: the **whole-household** persona; the **2021 Texas freeze replay**.

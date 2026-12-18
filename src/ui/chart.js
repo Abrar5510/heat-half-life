@@ -1,7 +1,7 @@
 // A small canvas chart: lines, one shaded worst-to-best range, and horizontal danger lines.
 // Values are °C; ticks are placed at round numbers in the display unit.
 
-const COLORS = { grid: '#c3d5e3', text: '#46627c', band: '#c2410c' };
+const COLORS = { grid: '#22384c', text: '#8fa6ba', band: '#ff7a45', range: 'rgba(159, 211, 255, 0.16)' };
 const PAD = { left: 52, right: 14, top: 14, bottom: 30 };
 const TICK_STEPS = [1, 2, 5, 10, 20, 50];
 
@@ -80,7 +80,7 @@ function drawBands(ctx, { x, y, hours, bands }) {
 }
 
 function drawRange(ctx, { worst, best }, x, y) {
-  ctx.fillStyle = 'rgba(16, 42, 67, 0.16)';
+  ctx.fillStyle = COLORS.range;
   ctx.beginPath();
   best.forEach((c, h) => ctx.lineTo(x(h), y(c)));
   [...worst].reverse().forEach((c, i) => ctx.lineTo(x(worst.length - 1 - i), y(c)));

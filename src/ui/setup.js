@@ -22,8 +22,10 @@ function tentGearHtml(person, i, unit) {
   </div>`;
 }
 
+const SHORT_TYPE = { adult: 'Adult or teen', older: 'Older adult', child: 'Child', chronic: 'Ill' };
+
 export function peopleHtml(state) {
-  const types = type => Object.entries(PERSON_TYPES).map(([id, t]) => option(id, t.label, id === type)).join('');
+  const types = type => Object.keys(PERSON_TYPES).map(id => option(id, SHORT_TYPE[id], id === type)).join('');
   return state.people.map((p, i) => `
     <li>
       <div class="person-row">

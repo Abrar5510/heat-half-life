@@ -1,7 +1,7 @@
 // Behaviour under test: src/weather.js parsing and slicing (the network calls are checked in the browser).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseHourly, sliceFrom, checkPlanStart } from '../src/weather.js';
+import { parseHourly, sliceFrom, checkPlanStart, flatWeather, NOW_HOURS } from '../src/weather.js';
 
 const hourly = n => ({
   hourly: {
@@ -45,4 +45,13 @@ test('plan start dates: today and next week are fine; the past and too far ahead
   assert.throws(() => checkPlanStart('2026-12-10T18:00', now), /already passed/);
   assert.throws(() => checkPlanStart('2027-03-01T18:00', now), /two weeks ahead/);
   assert.throws(() => checkPlanStart('', now), /Pick a start/);
+});
+
+test('flatWeather holds one temperature, hour by hour, from the current local hour', () => {
+  const w = flatWeather(-10, 4, new Date(2026, 11, 18, 21, 40));
+  assert.equal(w.times[0], '2026-12-18T21:00');
+  assert.equal(w.times[3], '2026-12-19T00:00');
+  assert.equal(w.times.length, NOW_HOURS);
+  assert.ok([w.tempC, w.windMs, w.rh].every(a => a.length === NOW_HOURS));
+  assert.ok(w.tempC.every(t => t === -10));
 });

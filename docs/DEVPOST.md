@@ -43,7 +43,7 @@ It is **not** an SOS tool. It never calls anyone or shares your location. Your p
 
 **What AI did:** Claude (Anthropic's AI) wrote most of the code and the tests while I directed, reviewed and tested. I did not hand-write the code. Claude also found and read the sources for the numbers. The voiceover in the video is AI-generated (HyperFrames).
 
-**Tools and sources:** Claude Code, Node.js, Vercel, Open-Meteo, pythermalcomfort (ISO 11079 constants, MIT), and the WHO, UK Cold Weather Plan, Environment Canada, CDC, ISO 23537 and Jussila et al. 2017 sources listed in the README.
+**Tools and sources:** Claude Code, Node.js, Vercel, Open-Meteo, pythermalcomfort (ISO 11079 constants, MIT), a snow photo from Poly Haven (CC0), the Barlow typeface (SIL OFL), and the WHO, UK Cold Weather Plan, Environment Canada, CDC, ISO 23537 and Jussila et al. 2017 sources listed in the README.
 
 ### What I learned
 - A single exact number would be a lie. Real homes and clothes vary, so a range with honest labels is better than a precise-looking guess.

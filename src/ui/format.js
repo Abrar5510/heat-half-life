@@ -19,11 +19,11 @@ export function dur(hours, compact = false) {
   return h ? `${h}${H}${m ? ` ${m}${M}` : ''}` : `${m}${M}`;
 }
 
-/** {worst, best} hours → "6 h 24 min – 13 h 2 min", "not within 72 h", or "already". */
+/** {worst, best} hours → "6 h 24 min to 13 h 2 min", "not within 72 h", or "already". */
 export function range({ worst, best }, windowHours, compact = false) {
   if (worst === null) return `not within ${windowHours} h`;
   if (worst === 0) return 'already';
-  return best === null ? `${dur(worst, compact)} or later` : `${dur(worst, compact)} – ${dur(best, compact)}`;
+  return best === null ? `${dur(worst, compact)} or later` : `${dur(worst, compact)} to ${dur(best, compact)}`;
 }
 
 /** The local clock time `hours` after the first weather hour, e.g. "Mon 7:24 AM". Times are local ISO strings. */

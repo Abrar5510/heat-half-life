@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Heat Half-Life: how long until the cold gets dangerous</title>
   <meta name="description" content="Your place. Your gear. Your people. How long until the cold gets dangerous, and what buys you more time.">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0b1220">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#102a43">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="style.css">
@@ -21,105 +21,115 @@
   </header>
 
   <main>
-    <p class="notice">This is a planning aid, not an emergency service. <strong>It never calls anyone or shares your location.</strong> In an emergency, call your local emergency number or use your phone's SOS.</p>
-
-    <section class="card" aria-labelledby="h-when">
-      <h2 id="h-when">1. When</h2>
-      <div class="seg" role="radiogroup" aria-label="When">
-        <label><input type="radio" name="mode" value="plan"><span>Before you go</span></label>
-        <label><input type="radio" name="mode" value="now"><span>Right now</span></label>
-        <label><input type="radio" name="mode" value="replay" checked><span>Replay: Texas freeze, 2021</span></label>
+    <p class="disclaimer">This is a planning aid, not an emergency service. <strong>It never calls anyone or shares your location.</strong> In an emergency, call your local emergency number or use your phone's SOS.</p>
+    <section class="scenario" aria-labelledby="h-scenario">
+      <h2 id="h-scenario" class="sr-only">Your situation</h2>
+      <div class="pick">
+        <span class="pick-label" aria-hidden="true">When</span>
+        <div class="seg" role="radiogroup" aria-label="When">
+          <label><input type="radio" name="mode" value="plan"><span>Before you go</span></label>
+          <label><input type="radio" name="mode" value="now"><span>Right now</span></label>
+          <label><input type="radio" name="mode" value="replay" checked><span>Replay: Texas freeze, 2021</span></label>
+        </div>
+      </div>
+      <div class="pick">
+        <span class="pick-label" aria-hidden="true">Where</span>
+        <div class="seg" role="radiogroup" aria-label="Where">
+          <label><input type="radio" name="situation" value="home" checked><span>Home, power out</span></label>
+          <label><input type="radio" name="situation" value="car"><span>Stuck in a car</span></label>
+          <label><input type="radio" name="situation" value="tent"><span>In a tent</span></label>
+          <label><input type="radio" name="situation" value="outdoors"><span>Outdoors</span></label>
+        </div>
       </div>
       <form id="city-form" class="row" data-mode="now plan" hidden>
         <label class="grow">Place <input id="city" type="text" placeholder="City, e.g. Denver" autocomplete="off" maxlength="60"></label>
-        <button type="submit">Go</button>
+        <button type="submit" class="primary">Go</button>
         <button type="button" id="locate" class="ghost">Use my location</button>
       </form>
-      <label data-mode="plan" hidden>Start of the trip <input id="plan-start" type="datetime-local"></label>
+      <label class="start-time" data-mode="plan" hidden>Start of the trip <input id="plan-start" type="datetime-local"></label>
       <p id="status" role="status" aria-live="polite"></p>
-      <p id="place" class="muted"></p>
-      <p id="wx-summary" class="muted"></p>
+      <p class="meta"><span id="place"></span> <span id="wx-summary"></span></p>
     </section>
 
-    <section class="card" aria-labelledby="h-where">
-      <h2 id="h-where">2. Where will you be?</h2>
-      <div class="seg" role="radiogroup" aria-label="Where">
-        <label><input type="radio" name="situation" value="home" checked><span>🏠 Home, power out</span></label>
-        <label><input type="radio" name="situation" value="car"><span>🚗 Stuck in a car</span></label>
-        <label><input type="radio" name="situation" value="tent"><span>⛺ In a tent</span></label>
-        <label><input type="radio" name="situation" value="outdoors"><span>🥾 Outdoors</span></label>
+    <div class="layout">
+      <div class="answer">
+        <section class="result" aria-labelledby="h-result" aria-live="polite">
+          <h2 id="h-result" class="sr-only">Result</h2>
+          <div id="hero"><p class="muted">Loading the weather…</p></div>
+          <div class="save">
+            <button id="save" class="ghost" type="button">Save this plan for offline</button>
+            <span id="save-msg" class="muted" role="status"></span>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="h-moves">
+          <h2 id="h-moves">What buys you more time</h2>
+          <p class="muted">Tap a move to see how much it changes the clock. Each number is recomputed from the model, not typed in.</p>
+          <div id="moves" class="moves"></div>
+        </section>
       </div>
-    </section>
 
-    <section class="card" aria-labelledby="h-who">
-      <h2 id="h-who">3. Who and what gear</h2>
-      <ul id="people" class="people"></ul>
-      <button id="add" class="ghost">+ Add a person</button>
-      <fieldset data-situations="car outdoors">
-        <legend>What everyone is wearing</legend>
-        <div id="clothing"></div>
-      </fieldset>
-      <label data-situations="outdoors">Activity <select id="activity"></select></label>
-    </section>
+      <div class="setup">
+        <section aria-labelledby="h-who">
+          <h2 id="h-who">Who and what gear</h2>
+          <ul id="people" class="people"></ul>
+          <button id="add" class="ghost">+ Add a person</button>
+          <fieldset data-situations="car outdoors">
+            <legend>What everyone is wearing</legend>
+            <div id="clothing"></div>
+          </fieldset>
+          <label data-situations="outdoors">Activity <select id="activity"></select></label>
+        </section>
 
-    <section class="card" aria-labelledby="h-shelter" data-situations="home car tent">
-      <h2 id="h-shelter">4. Your shelter</h2>
-      <div class="row">
-        <label data-situations="home car">Air temperature inside now <span class="with-unit"><input id="start" type="number" step="1" value="68"><span class="unit-label">°F</span></span></label>
-        <label id="preset-row">How well does it hold heat?
-          <select id="preset">
-            <option value="drafty">Drafty (old or poorly sealed)</option>
-            <option value="average" selected>Average</option>
-            <option value="tight">Tight (new or well insulated)</option>
-          </select>
-        </label>
+        <section aria-labelledby="h-shelter" data-situations="home car tent">
+          <h2 id="h-shelter">Your shelter</h2>
+          <div class="row">
+            <label data-situations="home car">Air temperature inside now <span class="with-unit"><input id="start" type="number" step="1" value="68"><span class="unit-label">°F</span></span></label>
+            <label id="preset-row">How well does it hold heat?
+              <select id="preset">
+                <option value="drafty">Drafty (old or poorly sealed)</option>
+                <option value="average" selected>Average</option>
+                <option value="tight">Tight (new or well insulated)</option>
+              </select>
+            </label>
+          </div>
+          <details>
+            <summary>Measure it instead of guessing (more accurate)</summary>
+            <p class="muted">Read an inside thermometer twice, 30 to 60 minutes apart, once the heat is off. Also note the outside temperature.</p>
+            <div class="row">
+              <label>First reading <span class="with-unit"><input id="cal-t1" type="number" step="0.1"><span class="unit-label">°F</span></span></label>
+              <label>Second reading <span class="with-unit"><input id="cal-t2" type="number" step="0.1"><span class="unit-label">°F</span></span></label>
+              <label>Minutes apart <input id="cal-min" type="number" min="1" step="1"></label>
+              <label>Outside <span class="with-unit"><input id="cal-out" type="number" step="1"><span class="unit-label">°F</span></span></label>
+            </div>
+            <button id="calibrate" type="button">Use my readings</button>
+            <button id="cal-reset" type="button" class="ghost" hidden>Go back to guesses</button>
+            <p id="cal-msg" class="muted" role="status"></p>
+          </details>
+        </section>
       </div>
-      <details>
-        <summary>Measure it instead of guessing (more accurate)</summary>
-        <p class="muted">Read an inside thermometer twice, 30 to 60 minutes apart, once the heat is off. Also note the outside temperature.</p>
-        <div class="row">
-          <label>First reading <span class="with-unit"><input id="cal-t1" type="number" step="0.1"><span class="unit-label">°F</span></span></label>
-          <label>Second reading <span class="with-unit"><input id="cal-t2" type="number" step="0.1"><span class="unit-label">°F</span></span></label>
-          <label>Minutes apart <input id="cal-min" type="number" min="1" step="1"></label>
-          <label>Outside <span class="with-unit"><input id="cal-out" type="number" step="1"><span class="unit-label">°F</span></span></label>
-        </div>
-        <button id="calibrate" type="button">Use my readings</button>
-        <button id="cal-reset" type="button" class="ghost" hidden>Go back to guesses</button>
-        <p id="cal-msg" class="muted" role="status"></p>
-      </details>
-    </section>
 
-    <section class="card result" aria-labelledby="h-result" aria-live="polite">
-      <h2 id="h-result" class="sr-only">Result</h2>
-      <div id="hero"><p class="muted">Loading the weather…</p></div>
-      <button id="save" class="ghost" type="button">Save this plan for offline</button>
-      <span id="save-msg" class="muted" role="status"></span>
-    </section>
+      <div class="detail">
+        <section class="block" aria-labelledby="chart-title">
+          <h2 id="chart-title">The next hours</h2>
+          <canvas id="chart" role="img" aria-label="Chart of temperature over the next hours against the danger lines"></canvas>
+          <p id="legend" class="legend muted"></p>
+        </section>
 
-    <section class="card" aria-labelledby="chart-title">
-      <h2 id="chart-title">The next hours</h2>
-      <canvas id="chart" role="img" aria-label="Chart of temperature over the next hours against the danger lines"></canvas>
-      <p id="legend" class="legend muted"></p>
-    </section>
+        <section class="block" aria-labelledby="h-group">
+          <h2 id="h-group">Who is at risk first</h2>
+          <div id="group"></div>
+        </section>
 
-    <section class="card" aria-labelledby="h-moves">
-      <h2 id="h-moves">What buys you more time</h2>
-      <p class="muted">Tap a move to see how much it changes the clock. Each number is recomputed from the model, not typed in.</p>
-      <div id="moves" class="moves"></div>
-    </section>
-
-    <section class="card" aria-labelledby="h-group">
-      <h2 id="h-group">Who is at risk first</h2>
-      <div id="group"></div>
-    </section>
-
-    <div id="extra"></div>
-    <div id="safety"></div>
+        <div id="extra"></div>
+        <div id="safety"></div>
+      </div>
+    </div>
   </main>
 
   <footer>
     <p><strong>How it works.</strong> Heat Half-Life models how fast a shelter cools (Newton's law of cooling) and how fast a clothed body loses heat (ISO 11079). Every answer is a range from worst to best case, because real homes, bags and clothes vary. Anything marked "rough guess" is exactly that. Details and sources are in the <a href="https://github.com/Abrar5510/heat-half-life/blob/main/docs/ENGINE.md">engine notes</a>.</p>
-    <p>Sources: WHO Housing and Health Guidelines 2018; UK Cold Weather Plan; ISO 11079 (via pythermalcomfort, MIT); Environment Canada wind chill; ISO 23537 sleeping-bag ratings; CDC winter safety; Jussila et al. 2017. Weather by <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0).</p>
+    <p>Sources: WHO Housing and Health Guidelines 2018; UK Cold Weather Plan; ISO 11079 (via pythermalcomfort, MIT); Environment Canada wind chill; ISO 23537 sleeping-bag ratings; CDC winter safety; Jussila et al. 2017. Weather by <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Snow photo from <a href="https://polyhaven.com/a/snow_01">Poly Haven</a> (CC0). Type is Barlow (SIL OFL).</p>
     <p>Not medical advice. Forecasts and models are approximate. Built for Hackstead: Winterfest.</p>
   </footer>
 

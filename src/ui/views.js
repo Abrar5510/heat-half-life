@@ -57,7 +57,7 @@ function leaveByHtml({ situation, leaveBy }, weather, travelMin) {
 }
 
 export function movesHtml(gains, windowHours) {
-  if (!gains.length) return '<p class="muted">There are no quick moves for a tent. Change the gear above and watch the clock.</p>';
+  if (!gains.length) return '<p class="muted">There are no quick moves for a tent. Change the sleeping bags and pads and watch the clock.</p>';
   const amount = h => (h === Infinity ? `safe for all ${windowHours} h` : h > 0 ? `+${dur(h)}` : `−${dur(-h)}`);
   const gain = g => {
     const small = Math.abs(g.gainH) < 0.1; // under 6 minutes in the worst case
@@ -111,4 +111,4 @@ const SAFETY = {
   outdoors: ['Wet clothes lose their warmth.',
     'Change out of anything damp, keep sweat down by opening layers while you work, and eat and drink to keep your body making heat.'],
 };
-export const safetyHtml = situation => `<div class="card warn"><h2>⚠️ ${SAFETY[situation][0]}</h2><p>${SAFETY[situation][1]}</p></div>`;
+export const safetyHtml = situation => `<div class="card warn"><h2>${SAFETY[situation][0]}</h2><p>${SAFETY[situation][1]}</p></div>`;

@@ -176,18 +176,18 @@ function renderSetup() {
 
 function chartSpec(result) {
   const { weather, unit } = { weather: state.weather, unit: state.unit };
-  const outside = { values: weather.tempC, color: '#6aa8ff', width: 1.6, dash: [5, 4] };
+  const outside = { values: weather.tempC, color: '#6b87a0', width: 1.6, dash: [5, 4] };
   const label = h => hourLabel(weather, h);
   if (result.situation === 'outdoors') {
     const feels = weather.tempC.map((t, i) => windChillC(t, weather.windMs[i] * 3.6));
-    return { hours: result.hours, range: null, lines: [outside, { values: feels, color: '#ffb36b', width: 2.4 }], bands: [], unit, hourLabel: label };
+    return { hours: result.hours, range: null, lines: [outside, { values: feels, color: '#102a43', width: 2.4 }], bands: [], unit, hourLabel: label };
   }
   const bands = result.situation === 'home' ? INDOOR_BANDS
     : result.situation === 'tent' ? bagBands(result) : [];
   const air = result.air;
   return {
     hours: result.hours, range: { worst: air.worst, best: air.best },
-    lines: [outside, { values: air.mid, color: '#ffb36b', width: 2.6 }], bands, unit, hourLabel: label,
+    lines: [outside, { values: air.mid, color: '#102a43', width: 2.6 }], bands, unit, hourLabel: label,
   };
 }
 
@@ -232,7 +232,7 @@ function renderCalibration() {
   }
   const [lo, hi] = c.range;
   const wide = hi / lo > 3 ? ' The range is wide: wait longer between readings to narrow it.' : '';
-  setCalMessage(`Measured: it cools with a time constant of about ${Math.round(c.tau * 10) / 10} h (${Math.round(lo * 10) / 10}–${Math.round(hi * 10) / 10} h). The guesses are ignored now.${wide}`);
+  setCalMessage(`Measured: it cools with a time constant of about ${Math.round(c.tau * 10) / 10} h (${Math.round(lo * 10) / 10} to ${Math.round(hi * 10) / 10} h). The guesses are ignored now.${wide}`);
 }
 
 function clearResults() {
@@ -251,7 +251,10 @@ function renderResults() {
     return setStatus(err.message, true);
   }
   const { weather, unit } = state;
+  const shown = $('#hero .big')?.textContent;
   $('#hero').innerHTML = heroHtml({ result, weather, unit, travelMin: state.travelMin });
+  const big = $('#hero .big');
+  if (big && big.textContent !== shown) big.classList.add('changed');
   const gains = moveGains(input).filter(g => !(g.id === 'keepMoving' && state.activity === 'walk')); // already walking
   $('#moves').innerHTML = movesHtml(gains, result.hours);
   $('#group').innerHTML = groupHtml(result);
@@ -363,3 +366,4 @@ $('#activity').innerHTML = Object.entries(ACTIVITIES).map(([id, a]) => `<option 
 renderSetup();
 render();
 loadWeather();
+document.fonts.ready.then(() => state.weather && render()); // the chart is drawn on canvas, so redraw once the font is in

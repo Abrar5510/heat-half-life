@@ -48,4 +48,5 @@ I (the team member) chose the idea, the scope (home, car, tent and outdoors), th
 ## Credits and sources
 - **ISO 11079 heat balance:** constants and structure ported from [pythermalcomfort](https://github.com/CenterForTheBuiltEnvironment/pythermalcomfort) (MIT License, Copyright the Center for the Built Environment, UC Berkeley).
 - **Weather:** [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
+- **Look:** snow photo from [Poly Haven](https://polyhaven.com/a/snow_01) (CC0); Barlow Semi Condensed type (SIL OFL). See [assets/CREDITS.md](assets/CREDITS.md).
 - WHO Housing and Health Guidelines (2018); UK Cold Weather Plan, "Making the case"; Environment Canada wind chill index; US National Weather Service wind chill; CDC winter weather safety (car engine, carbon monoxide); ISO 23537 / EN 13537 sleeping-bag ratings; Appalachian Mountain Club sleeping-pad guidance; ASHRAE 55 clothing and activity values; Jussila et al. 2017, *Industrial Health* 55:537 (measured winter clothing insulation).

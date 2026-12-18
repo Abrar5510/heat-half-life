@@ -1,7 +1,7 @@
 // Behaviour under test: src/engine/shelter.js (cooling physics, calibration, moves). No earlier test file.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { simulate, crossing, calibrateTau, shelterParams, bodyHeatW, SHELTERS } from '../src/engine/shelter.js';
+import { simulate, crossing, calibrateTau, tauFromReadings, shelterParams, bodyHeatW, SHELTERS } from '../src/engine/shelter.js';
 
 test('after one time constant with no heat gain, the gap to outdoors shrinks to 1/e', () => {
   const temps = simulate({ start: 20, outdoor: Array(30).fill(0), tau: 30, ua: 200, gainW: 0 });
@@ -61,4 +61,17 @@ test('every situation has a preset time-constant range with worst below best', (
   for (const s of Object.values(SHELTERS)) {
     for (const [lo, hi] of Object.values(s.presets)) assert.ok(lo > 0 && lo < hi);
   }
+});
+
+test('readings: the earliest and latest set the measurement, in any order; one reading is not enough', () => {
+  const args = { tOut: 0, gainW: 0, ua: 200, resolution: 0.5 };
+  const t2 = 20 * Math.exp(-2 / 30); // a house with tau = 30 h, read 2 h apart
+  const hour = 3600e3;
+  const readings = [{ at: 2 * hour, c: t2 }, { at: 0, c: 20 }, { at: hour, c: 19.9 }];
+  const fit = tauFromReadings(readings, args);
+  assert.ok(Math.abs(fit.tau - 30) < 1e-6);
+  assert.ok(fit.range[0] <= 30 && 30 <= fit.range[1]);
+  assert.equal(tauFromReadings([{ at: 0, c: 20 }], args), null);
+  const later = tauFromReadings([...readings, { at: 4 * hour, c: 20 * Math.exp(-4 / 30) }], args);
+  assert.ok(later.range[1] - later.range[0] < fit.range[1] - fit.range[0], 'a longer gap narrows the range');
 });

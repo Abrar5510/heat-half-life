@@ -4,13 +4,10 @@
 import { dur, esc } from './format.js';
 
 export const ACTIONS = {
+  // Home: only what the model can price in time. Leaving is the verdict itself, not a tip.
   home: [
     { id: 'oneRoom', move: 'oneRoom', text: 'Get everyone into one room and shut the doors' },
-    { id: 'layers', text: 'Put on dry layers, a hat, gloves and socks' },
     { id: 'blankets', move: 'blankets', text: 'Cover the windows with blankets' },
-    { id: 'food', text: 'Eat and have a warm or sweet drink. No alcohol' },
-    { id: 'phone', text: 'Save your battery and tell someone where you are' },
-    { id: 'leave', text: 'Know where the nearest warm place is, and go before the roads get worse' },
   ],
   car: [
     { id: 'call', text: 'Call for help and say exactly where you are. Stay with the car' },

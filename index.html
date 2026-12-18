@@ -102,14 +102,39 @@
       <nav id="summary" class="summary" aria-label="Change your answers"></nav>
       <div id="hero" class="hero" aria-live="polite"></div>
 
+      <section class="panel" id="readings" aria-labelledby="h-readings">
+        <h2 id="h-readings">Your house, measured</h2>
+        <p id="reading-status" class="hint" role="status"></p>
+        <ol id="reading-list" class="readings"></ol>
+        <form id="reading-form" class="reading-form">
+          <label>Inside reads <span class="with-unit"><input id="reading-c" type="number" step="0.5" inputmode="decimal" required><span class="unit-label">°F</span></span></label>
+          <label>When
+            <select id="reading-when">
+              <option value="0">Now</option>
+              <option value="15">15 min ago</option>
+              <option value="30">30 min ago</option>
+              <option value="60">1 h ago</option>
+              <option value="120">2 h ago</option>
+              <option value="180">3 h ago</option>
+              <option value="240">4 h ago</option>
+              <option value="360">6 h ago</option>
+              <option value="480">8 h ago</option>
+            </select>
+          </label>
+          <button type="submit" class="primary">Add</button>
+        </form>
+        <div id="reading-next"></div>
+      </section>
+
       <section class="panel" aria-labelledby="h-todo">
         <h2 id="h-todo">Do this now</h2>
-        <p class="hint">Tick each step. Watch the clock.</p>
+        <p id="todo-hint" class="hint">Tick each step. Watch the clock.</p>
         <ol id="todo" class="todo"></ol>
       </section>
 
+
       <section class="panel" aria-labelledby="h-group">
-        <h2 id="h-group">Who is at risk first</h2>
+        <h2 id="h-group">Who is first</h2>
         <ul id="group" class="risk"></ul>
       </section>
 
@@ -129,7 +154,7 @@
         <div data-situations="home car tent">
           <h3>Your shelter</h3>
           <div class="fields">
-            <label data-situations="home car">Inside now <span class="with-unit"><input id="start" type="number" step="1" value="68"><span class="unit-label">°F</span></span></label>
+            <label data-situations="car">Inside now <span class="with-unit"><input id="start" type="number" step="1" value="68"><span class="unit-label">°F</span></span></label>
             <label id="preset-row">Holds heat
               <select id="preset">
                 <option value="drafty">Drafty (old)</option>
@@ -138,7 +163,7 @@
               </select>
             </label>
           </div>
-          <details>
+          <details data-situations="car tent">
             <summary>Measure your shelter instead of guessing</summary>
             <p class="hint">With the heat off, read an inside thermometer twice, 30 to 60 minutes apart.</p>
             <div class="fields">

@@ -26,9 +26,10 @@ export function range({ worst, best }, windowHours, compact = false) {
   return best === null ? `${dur(worst, compact)} or later` : `${dur(worst, compact)} to ${dur(best, compact)}`;
 }
 
-/** The local clock time `hours` after the first weather hour, e.g. "Mon 7:24 AM". Times are local ISO strings. */
+/** The local clock time `hours` after hour 0, e.g. "Mon 7:24 AM". Hour 0 is `origin` when set (live: the minute the
+ *  answer appeared), else the first weather hour. Times are local ISO strings. */
 export function clockAt(weather, hours) {
-  const t = new Date(Date.parse(`${weather.times[0]}:00Z`) + Math.round(hours * 60) * 60000);
+  const t = new Date(Date.parse(`${weather.origin ?? weather.times[0]}:00Z`) + Math.round(hours * 60) * 60000);
   return t.toLocaleString('en-US', { timeZone: 'UTC', weekday: 'short', hour: 'numeric', minute: '2-digit' });
 }
 

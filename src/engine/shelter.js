@@ -88,3 +88,13 @@ export function calibrateTau({ t1, t2, minutes, tOut, gainW, ua, resolution = 0.
   const hi = t2 + half < t1 ? solve(t2 + half) : MAX_TAU_H;
   return { tau, range: [Math.min(lo, tau), Math.max(hi, tau)] };
 }
+
+/** Readings [{ at (ms), c }] in any order, all taken with the heat off → calibrateTau() on the earliest and latest.
+ *  null with fewer than two. ponytail: the endpoints only, since the longest gap sets the precision;
+ *  a least-squares fit over every reading if people's readings turn out noisy. */
+export function tauFromReadings(readings, { tOut, gainW, ua, resolution }) {
+  if (readings.length < 2) return null;
+  const sorted = [...readings].sort((a, b) => a.at - b.at);
+  const [first, last] = [sorted[0], sorted.at(-1)];
+  return calibrateTau({ t1: first.c, t2: last.c, minutes: (last.at - first.at) / 60000, tOut, gainW, ua, resolution });
+}

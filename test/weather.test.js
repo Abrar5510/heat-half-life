@@ -1,7 +1,7 @@
 // Behaviour under test: src/weather.js parsing and slicing (the network calls are checked in the browser).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseHourly, sliceFrom, checkPlanStart, flatWeather, NOW_HOURS } from '../src/weather.js';
+import { parseHourly, sliceFrom, cutHours, checkPlanStart, flatWeather, NOW_HOURS } from '../src/weather.js';
 
 const hourly = n => ({
   hourly: {
@@ -54,4 +54,16 @@ test('flatWeather holds one temperature, hour by hour, from the current local ho
   assert.equal(w.times.length, NOW_HOURS);
   assert.ok([w.tempC, w.windMs, w.rh].every(a => a.length === NOW_HOURS));
   assert.ok(w.tempC.every(t => t === -10));
+});
+
+test('road fields come through when present, are skipped when not, and stay in step when cut', () => {
+  const json = hourly(6);
+  Object.assign(json.hourly, { is_day: [0, 0, 1, 1, 1, 0], snowfall: [1, 0, 0, 0, 0, 0], weather_code: [73, 0, 0, 0, 0, 66] });
+  const w = parseHourly(json, 'x');
+  assert.deepEqual(w.isDay, [0, 0, 1, 1, 1, 0]);
+  const cut = cutHours({ ...w, origin: '2026-12-20T00:40' }, 2);
+  assert.deepEqual(cut.code, [0, 0, 0, 66]);
+  assert.equal(cut.tempC.length, 4);
+  assert.equal(cut.origin, '2026-12-20T00:40');
+  assert.equal(parseHourly(hourly(6), 'x').isDay, undefined);
 });

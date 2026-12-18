@@ -116,7 +116,7 @@ function bodyPerson(person, { airWorst, airBest, wind, rh, activity, extraClo })
 
 export function runScenario(input) {
   validate(input);
-  const { situation, weather, people, travelMin = 30 } = input;
+  const { situation, weather, people } = input;
   const moves = (input.moves ?? []).filter(id => MOVES[id]?.situations.includes(situation));
   const hours = weather.tempC.length;
   const activity = moves.includes('keepMoving')
@@ -140,11 +140,10 @@ export function runScenario(input) {
   rows.sort((a, b) => orderKey(a.danger.worst) - orderKey(b.danger.worst) || orderKey(a.caution.worst) - orderKey(b.caution.worst));
 
   const first = rows[0];
-  const leaveBy = situation === 'home' && first.danger.worst !== null ? first.danger.worst - travelMin / 60 : null;
   const windKmh = wind.map(w => w * 3.6);
   const frostbite = situation === 'outdoors' ? frostbiteOutlook(weather.tempC, windKmh) : null;
   const warnings = situation === 'tent' ? tentWarnings(people, air) : [];
-  return { situation, hours, air, people: rows, first, leaveBy, frostbite, warnings, activity, levels: LEVEL_NAMES[situation] };
+  return { situation, hours, air, people: rows, first, frostbite, warnings, activity, levels: LEVEL_NAMES[situation] };
 }
 
 function tentWarnings(people, air) {

@@ -1,7 +1,11 @@
 // Weather from Open-Meteo (free, no API key, CC BY 4.0): forecast, historical archive and geocoding.
-// A "weather" object is hourly and aligned: { place, times[] (local ISO), tempC[], windMs[] (10 m), rh[] }.
+// A "weather" object is hourly and aligned: { place, times[] (local ISO), tempC[], windMs[] (10 m), rh[] },
+// plus, when the service has them, isDay[] (0/1), snowCm[] (snowfall per hour) and code[] (WMO weather code),
+// which say when the roads turn bad. `origin` (local ISO to the minute) is when hour 0 starts, if not times[0].
 
-const HOURLY = 'temperature_2m,relative_humidity_2m,wind_speed_10m';
+const HOURLY = 'temperature_2m,relative_humidity_2m,wind_speed_10m,is_day,snowfall,weather_code';
+const SERIES = ['times', 'tempC', 'rh', 'windMs', 'isDay', 'snowCm', 'code'];
+const OPTIONAL = { isDay: 'is_day', snowCm: 'snowfall', code: 'weather_code' };
 const BASE = '&wind_speed_unit=ms&temperature_unit=celsius&timezone=auto';
 export const NOW_HOURS = 72;
 export const PLAN_HOURS = 48;
@@ -28,7 +32,18 @@ export function parseHourly(json, place) {
   if (fields.some(f => f.length !== n) || fields.slice(1).some(f => f.some(v => typeof v !== 'number'))) {
     throw new Error('The weather data for that time is incomplete. Try another time or place.');
   }
-  return { place, times: h.time, tempC: h.temperature_2m, rh: h.relative_humidity_2m, windMs: h.wind_speed_10m };
+  const weather = { place, times: h.time, tempC: h.temperature_2m, rh: h.relative_humidity_2m, windMs: h.wind_speed_10m };
+  for (const [key, field] of Object.entries(OPTIONAL)) {
+    if (Array.isArray(h[field]) && h[field].length === n) weather[key] = h[field]; // road conditions are a bonus
+  }
+  return weather;
+}
+
+/** `count` hours of weather from hour index `start`, every series kept in step. */
+export function cutHours(weather, start, count = weather.times.length - start) {
+  const out = { ...weather };
+  for (const key of SERIES) if (weather[key]) out[key] = weather[key].slice(start, start + count);
+  return out;
 }
 
 export const CALM_MS = 4; // a typical breeze (about 9 mph)
@@ -54,8 +69,7 @@ export function sliceFrom(weather, startIso, hours) {
   if (start + hours > weather.times.length) {
     throw new Error(`The forecast doesn't reach ${hours} hours past that start time. Pick an earlier start.`);
   }
-  const cut = a => a.slice(start, start + hours);
-  return { place: weather.place, times: cut(weather.times), tempC: cut(weather.tempC), rh: cut(weather.rh), windMs: cut(weather.windMs) };
+  return cutHours(weather, start, hours);
 }
 
 async function getJSON(url) {

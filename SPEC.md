@@ -72,6 +72,10 @@ One idea: heat in minus heat out gives the time to a danger line. Only the shell
   - Bag ratings assume one base layer and an insulated pad.
 - **Pad:** R ≥ 5 for winter or nights below freezing, R ≥ 2 for three-season (AMC). R-values add when pads are stacked.
 
+### Home: readings and the verdict
+- **Readings:** thermostat readings with the heat off, each with a time ("now" or up to 8 h ago, so the setting when the power went out counts). The earliest and latest measure the house (the calibration above). A new one is due every 30 min in live mode.
+- **Verdict:** the first danger time minus the trip, moved earlier if the roads are bad then (snow, freezing rain, or dark below freezing, from Open-Meteo's `is_day`, `snowfall`, `weather_code`; a rough guess). Stay / Leave by / Leave now / Buy time. Details in `docs/ENGINE.md`.
+
 ### Moves (always recomputed by the model, never hardcoded)
 - **Home:**
   - everyone in one room, doors shut (¼ of UA and C, so tau is unchanged and body heat is concentrated)
@@ -104,6 +108,7 @@ One idea: heat in minus heat out gives the time to a danger line. Only the shell
 - **Not an SOS tool.** The phone's SOS covers that.
 - **One "Call emergency services" button** (Dec 18): opens the dialer only; the label names no country's number.
 - **Reworked the execution** (Dec 18): the idea held up but the app was hard to use in a hurry. Now one question per screen (where → who → how cold), then a **live clock** that counts down in real time, with the worst case shown big and the best case beside it, person cards, and a "+time" pop when a step is ticked. Night (dark) theme; less text.
+- **Second rework** (Dec 18): still too generic, "static instructions everybody knows". Picked from three directions Claude proposed: **the house is the sensor** (a log of thermostat readings measures your own house) and **one verdict** (stay, leave by, leave now, buy time) that knows the roads can close before the house gets dangerous. Home is the flagship; the tips with no number are gone, and the cards are flattened.
 - Wanted **both moments:** before you go and right now.
 - Pitch focus: "Your place. Your gear. Your people."
 - Demo: the **whole-household** persona; the **2021 Texas freeze replay**.

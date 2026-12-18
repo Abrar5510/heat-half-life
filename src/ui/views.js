@@ -36,7 +36,7 @@ function modePill(mode, weather) {
   return '<span class="pill live"><i></i>Live · counting down</span>';
 }
 
-export function heroHtml({ result, weather, unit, travelMin, mode, elapsed, callHref }) {
+export function heroHtml({ result, weather, unit, mode, elapsed, callHref }) {
   const { situation, first, hours, people } = result;
   const level = levelOf(first.danger.worst, elapsed);
   const note = typeNote(first);
@@ -68,30 +68,24 @@ export function heroHtml({ result, weather, unit, travelMin, mode, elapsed, call
     <p class="clock">${timeLeft(first.danger.worst, elapsed, hours)}</p>
     <p class="sub">Plan on this. Best case ${best}.</p>
     ${caution}
-    <p class="means">${esc(means)}</p>
-    ${leaveByHtml(result, weather, travelMin)}</div>`;
+    <p class="means">${esc(means)}</p></div>`;
 }
 
-function leaveByHtml({ situation, leaveBy }, weather, travelMin) {
-  if (situation !== 'home' || leaveBy === null) return '';
-  const when = leaveBy <= 0 ? '<strong>now</strong>' : `by <strong>${clockAt(weather, leaveBy)}</strong>`;
-  return `<p class="leave">Leave for a warm place ${when}
-    <span class="trip">for a <input id="travel" type="number" min="0" max="600" step="5" value="${travelMin}" aria-label="Minutes to reach a warm place"> min trip</span></p>`;
-}
+const sameTime = (a, b) => (a === null || b === null ? a === b : Math.abs(a - b) < 1 / 60);
+const joinNames = names => (names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} & ${names.at(-1)}`);
 
+/** Who is at risk first: people with the same time share one row ("Nani & Zara  6h 26m"). */
 export function groupHtml(result, elapsed) {
-  const { people, hours, levels } = result;
-  return people.map(p => {
-    const danger = p.danger.worst;
-    const fill = danger === null ? 100 : Math.max(2, Math.min(100, ((danger - elapsed) / hours) * 100));
-    const caution = p.caution.worst === null ? '' : `<small>${esc(levels.caution)} in ${timeLeft(p.caution.worst, elapsed, hours)}</small>`;
-    return `<li class="lvl-${levelOf(danger, elapsed)}">
-      <div class="who"><strong>${esc(p.name)}</strong><small>${esc(typeNote(p))}</small></div>
-      <div class="t"><b>${timeLeft(danger, elapsed, hours)}</b><small>${danger === null ? 'stays safe' : 'until danger'}</small></div>
-      <div class="meter" aria-hidden="true"><i style="width:${fill.toFixed(0)}%"></i></div>
-      ${caution}
-    </li>`;
-  }).join('');
+  const groups = [];
+  for (const p of result.people) {
+    const last = groups.at(-1);
+    if (last && sameTime(last.p.danger.worst, p.danger.worst)) last.names.push(p.name);
+    else groups.push({ p, names: [p.name] });
+  }
+  return groups.map(({ p, names }) => `<li class="lvl-${levelOf(p.danger.worst, elapsed)}">
+      <span>${esc(joinNames(names))}</span>
+      <b>${timeLeft(p.danger.worst, elapsed, result.hours)}</b><small>${p.danger.worst === null ? 'stays safe' : 'to danger'}</small>
+    </li>`).join('');
 }
 
 const SITUATION_LABEL = { home: 'Home, power out', car: 'Stuck in a car', outdoors: 'Stuck outside', tent: 'In a tent' };
@@ -134,3 +128,94 @@ const SAFETY = {
     'Change anything damp, open layers before you sweat, and keep eating and drinking.'],
 };
 export const safetyHtml = situation => `<div class="panel warn"><h2>${SAFETY[situation][0]}</h2><p>${SAFETY[situation][1]}</p></div>`;
+
+// ---------- home: one verdict ----------
+// The house gives a deadline; the forecast says when the roads are bad. The verdict is the decision
+// (stay, leave by a time, leave now, or buy time), with the reason in one line under it.
+
+const HAZARD = { snow: 'snowing', ice: 'freezing rain', dark: 'dark and below freezing' };
+const DARK_LINE = '<p class="sub">It will be dark and below freezing on the way: drive slowly, roads may be icy.</p>';
+
+/** "Mon 8:37 AM" → { day: "Mon", time: "8:37 AM" }, so the big clock stays short. */
+function clockParts(weather, h) {
+  const [day, ...rest] = clockAt(weather, h).split(' ');
+  return { day, time: rest.join(' ') };
+}
+
+/** Inside now, and how fast it drops this hour (middle case), measured or guessed. */
+function insideHtml({ air }, unit, measured) {
+  const dropC = air.mid[0] - air.mid[1];
+  const perHour = unit === 'F' ? dropC * 1.8 : dropC;
+  const rate = perHour < 0.05 ? 'holding steady' : `dropping <strong>${perHour.toFixed(1)}°${unit}</strong> an hour`;
+  const how = measured ? 'measured from your readings' : 'a guess until you add readings';
+  return `<p class="inside">Inside <strong>${fmtTemp(air.mid[0], unit)}</strong>, ${rate} <small>${how}</small></p>`;
+}
+
+function verdict(tone, label, big, lines) {
+  return { tone, body: `<p class="label">${label}</p><p class="clock verdict">${big}</p>${lines.filter(Boolean).join('')}` };
+}
+
+function homeVerdict({ result, plan, weather, unit, elapsed }) {
+  const { first, hours } = result;
+  const at = h => clockAt(weather, h);
+  const line = fmtTemp(first.lines.danger, unit);
+  const hits = `${esc(first.name)} ${first.name === 'You' ? 'hit' : 'hits'} the danger line (${line})`;
+  const dangerLeft = first.danger.worst === null ? null : first.danger.worst - elapsed;
+
+  if (dangerLeft !== null && dangerLeft <= 0) {
+    return verdict('danger', 'Already past the danger line', 'Now', ['<p class="sub"><strong>Get everyone somewhere warm now.</strong></p>']);
+  }
+  if (plan.kind === 'stay') {
+    return verdict('safe', 'Your house holds', 'Stay', [
+      `<p class="sub">Nobody reaches the danger line (${line}) in the next ${hours} h.</p>`,
+      '<p class="sub">Forecasts change. Keep adding readings.</p>']);
+  }
+  if (plan.kind === 'roadsBad') {
+    return verdict('danger', 'Roads stay bad until after the danger line', 'Buy time', [
+      `<p class="sub">It's ${HAZARD[plan.cause]} now, and ${hits} about <strong>${at(first.danger.worst)}</strong>.</p>`,
+      '<p class="sub">Do the steps below now. Call for help early if anyone can\'t get warm.</p>']);
+  }
+  if (plan.kind === 'now' || plan.at - elapsed <= 0) {
+    const why = plan.cause ? `It's ${HAZARD[plan.cause]} from ${at(plan.causeAt)}.` : `${hits} in about ${timeLeft(first.danger.worst, elapsed, hours)}.`;
+    return verdict('danger', 'No time to wait', 'Leave now', [`<p class="sub">${why}</p>`, plan.dark ? DARK_LINE : '']);
+  }
+  const { day, time } = clockParts(weather, plan.at);
+  const left = plan.at - elapsed;
+  return verdict(left <= 3 ? 'danger' : left <= 12 ? 'warn' : 'ok', 'Leave by', time, [
+    `<p class="sub">${day}, <span data-h="${plan.at}">${dur(left, true)}</span> from now.</p>`,
+    plan.cause
+      ? `<p class="sub">The house holds until about ${at(first.danger.worst)}, but it's <strong>${HAZARD[plan.cause]}</strong> from ${at(plan.causeAt)}.</p>`
+      : `<p class="sub">${hits} about <strong>${at(first.danger.worst)}</strong>, worst case.</p>`,
+    plan.from - elapsed > 0 ? `<p class="sub">Not before <strong>${at(plan.from)}</strong>: it's ${HAZARD[plan.waitFor]} until then.</p>` : '',
+    plan.dark ? DARK_LINE : '',
+  ]);
+}
+
+export function homeHeroHtml({ result, plan, weather, unit, mode, elapsed, travelMin, callHref, measured }) {
+  const { tone, body } = homeVerdict({ result, plan, weather, unit, elapsed });
+  const past = result.first.danger.worst !== null && result.first.danger.worst - elapsed <= 0;
+  const call = past ? `<a class="call-big" href="${callHref}">Call emergency services</a>` : '';
+  const roads = weather.isDay ? 'Bad roads = snow, freezing rain, or dark below freezing (rough guess).' : 'No forecast, so the roads aren\'t checked.';
+  return `<div class="hero-card lvl-${tone}">${modePill(mode, weather)}
+    ${insideHtml(result, unit, measured)}
+    ${body}${call}
+    <p class="trip">Trip to somewhere warm <input id="travel" type="number" min="0" max="600" step="5" value="${travelMin}" aria-label="Minutes to reach somewhere warm"> min</p>
+    <p class="means">${esc(roads)}</p></div>`;
+}
+
+// ---------- home: readings ----------
+
+/** Status line and the list of readings. `hourOf` turns a reading time (ms) into model hours for clockAt. */
+export function readingsHtml({ readings, weather, unit, fit, error, nextAt, hourOf }) {
+  const list = readings.map((r, i) => `<li>${clockAt(weather, hourOf(r.at)).replace(/^\w+ /, '')} <b>${fmtTemp(r.c, unit)}</b>
+    <button type="button" class="x" data-remove-reading="${i}" aria-label="Remove this reading">×</button></li>`).join('');
+  let status;
+  if (error) status = `<span class="err">${esc(error)}</span>`;
+  else if (!readings.length) status = 'Read an indoor thermometer (or a battery-powered thermostat) with the heat off. Add what it was set to when the power went out too (pick when). Two readings measure your own house.';
+  else if (!fit) status = 'Add one more, at least 30 minutes apart. What it was set to when the power went out counts.';
+  else status = `Measured from ${readings.length} readings over ${dur((readings.at(-1).at - readings[0].at) / 3600e3)}. Each new one makes it more exact.`;
+  const next = nextAt === null ? '' : nextAt.due
+    ? '<p class="next due"><strong>Time for a new reading.</strong></p>'
+    : `<p class="next">Next reading at <strong>${clockAt(weather, hourOf(nextAt.at)).replace(/^\w+ /, '')}</strong></p>`;
+  return { status, list, next };
+}

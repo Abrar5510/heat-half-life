@@ -9,7 +9,11 @@ Built for [Hackstead: Winterfest](https://hackstead.devpost.com/) (theme: Winter
 - **Submission text:** [docs/DEVPOST.md](docs/DEVPOST.md)
 
 ## What it is
-Three taps, one question per screen: **what is happening** (home, car, outside, tent), **who is with you**, **how cold it is outside**. Then a live clock counts down to the danger line for whoever is at risk first, and a "Do this now" list shows how much time each step buys. Tick one and the clock jumps. An Emergency call button and first aid for danger signs sit in the top bar on every screen. With no signal, tap a temperature and it still works.
+Three taps, one question per screen: **what is happening** (home, car, outside, tent), **who is with you**, **how cold it is outside**.
+
+**At home with the power out** it doesn't hand you tips. It **measures your house**: read an indoor thermometer or a battery-powered thermostat now (and add what the heating was set to when the power went out), and it works out how fast *your* house is losing heat ("dropping 2.7°F an hour"). Every 30 minutes it asks for another reading and gets more exact. Then it gives **one verdict**: *Stay*, *Leave by 4:30 PM*, *Leave now*, or *Buy time*. The twist: the window to leave safely often closes **before** the house gets dangerous. Your house might hold until 2 AM, but after dark the roads freeze, so it tells you to go at 4:30, not at 1:30 in the morning. It only shows the steps the model can price ("one room: +1h 41m").
+
+In a car, outdoors or in a tent, a live clock counts down to the danger line, with the steps that buy time. An Emergency call button and first aid for danger signs sit in the top bar on every screen. With no signal, tap a temperature and it still works.
 
 It is a website that gives a countdown (the worst case in big type, with the best case beside it) for how long until the cold becomes dangerous for the people with you. It works for:
 
@@ -29,13 +33,14 @@ No build step, and no dependencies.
 
 ```bash
 npm start      # serves http://localhost:8123
-npm test       # 44 tests
+npm test       # 54 tests
 ```
 
 ## How it works
 Read [docs/ENGINE.md](docs/ENGINE.md) for the models, the sources behind every number, the moves, and the list of rough guesses and known limits. The short version:
 
-- **Shelter:** `C·dT/dt = −UA·(T − T_out) + body heat`. Two thermometer readings measure your own shelter instead of a guess.
+- **Shelter:** `C·dT/dt = −UA·(T − T_out) + body heat`. Your own thermostat readings measure your house instead of a guess.
+- **Stay or leave:** the danger time minus the trip, moved earlier if the forecast says the roads are bad then (snow, freezing rain, or dark below freezing; a rough guess).
 - **Body:** ISO 11079 heat balance, ported to JavaScript, and checked against 144 results from the reference solver.
 - **Every answer is a range**, because real houses and clothing vary.
 

@@ -22,7 +22,6 @@ test('home: the vulnerable person reaches danger first, in a worst-to-best range
   const r = runScenario({ situation: 'home', weather: weather(-12), people: family });
   assert.notEqual(r.first.type, 'adult');
   assert.ok(r.first.danger.worst <= r.first.danger.best);
-  assert.ok(r.leaveBy !== null && r.leaveBy < r.first.danger.worst);
 });
 
 test('home: a calibrated drafty house is worse than a calibrated tight one', () => {

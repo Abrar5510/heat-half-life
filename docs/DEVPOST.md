@@ -1,0 +1,63 @@
+# Devpost submission draft
+
+Fill the Devpost form from this file. **Only the submit click, the video upload and the .xyz domain are yours to do.**
+
+## Links
+- **Live site:** https://heat-half-life.vercel.app
+- **Code:** https://github.com/Abrar5510/heat-half-life
+- **Video:** *(upload the file from `video/out/` to YouTube or Vimeo, then paste the link here)*
+
+## Name
+Heat Half-Life
+
+## Tagline (one line)
+How long until the cold gets dangerous, and what buys you more time.
+
+## Description (paste into Devpost)
+
+### What it does
+Heat Half-Life is a website that answers one question: **how long until the cold gets dangerous for the people I'm with, and what buys more time?**
+
+Most winter-safety tools give averages and tips. This one uses **your place, your gear and your people**. Pick where you'll be (home with the power out, a stuck car, a tent, or outdoors), add who's with you (older adult, child, healthy adult) and what they're wearing or sleeping in, and it shows a countdown as a *range* from worst to best case, with clock times, a chart and a "who is at risk first" list.
+
+You can use it **before you go** (check a trip's forecast: will this sleeping bag be enough at 3 AM?) or **right now** (a live forecast for your city). Every "move that buys time" shows how many minutes or hours it adds, and that number is recomputed from the model, not typed in. A built-in replay of the 2021 Texas freeze shows it on a real disaster.
+
+It is **not** an SOS tool. It never calls anyone or shares your location. Your phone's own SOS is the right way to get help.
+
+### How we built it
+- Plain HTML, CSS and JavaScript (ES modules). No framework and no build step. Hosted on Vercel from a public GitHub repo.
+- **Shelter model:** Newton's law of cooling for a home, car or tent, solved exactly each hour. Two thermometer readings let you measure *your* shelter's cooling rate instead of guessing.
+- **Body model:** a JavaScript port of the ISO 11079 cold-exposure heat balance (from the MIT-licensed pythermalcomfort library), checked against 144 reference results from the original.
+- **Frostbite:** NWS/Environment Canada wind chill and frostbite-time bands. **Sleeping bags:** ISO 23537 comfort and limit ratings, and pad R-values.
+- **Indoor danger lines:** WHO 2018 and the UK Cold Weather Plan.
+- **Weather:** Open-Meteo (free, no key): live forecasts, up to 16 days ahead, and the 2021 archive.
+- 42 automated tests (`npm test`). Every number is a range, and anything that is a guess is labeled "rough guess".
+
+### What I made vs. what AI and tools did
+**My decisions:**
+- I chose the idea (a countdown that uses your own place, gear and people) over five other ideas.
+- I widened it from "home only" to any situation: home, car, tent and outdoors.
+- I decided it must **not** be an SOS or emergency-calling tool.
+- I wanted both moments, before you go and right now, and the pitch "Your place. Your gear. Your people."
+- I chose the demo story (a whole household in the 2021 Texas freeze), °F with a °C toggle, the group view, Vercel, and the AI voiceover.
+
+**What AI did:** Claude (Anthropic's AI) wrote most of the code and the tests while I directed, reviewed and tested. I did not hand-write the code. Claude also found and read the sources for the numbers. The voiceover in the video is AI-generated (HyperFrames).
+
+**Tools and sources:** Claude Code, Node.js, Vercel, Open-Meteo, pythermalcomfort (ISO 11079 constants, MIT), and the WHO, UK Cold Weather Plan, Environment Canada, CDC, ISO 23537 and Jussila et al. 2017 sources listed in the README.
+
+### What I learned
+- A single exact number would be a lie. Real homes and clothes vary, so a range with honest labels is better than a precise-looking guess.
+- Checking against a reference solver caught real bugs in my port, and checking the *plausibility* of the answers caught a bigger one: my first version said you'd be in danger within an hour on a mild day. The physics was right, and my labels and inputs were not.
+- Cold safety is mostly about the next few hours, so an app should show that clock and what changes it.
+- The strongest move changes with the situation: one room for a house, getting out of the wind outdoors.
+
+## Built with
+html, css, javascript, vercel, open-meteo, iso-11079, claude-code
+
+## Honest limits (also in the app)
+- ISO 11079 limits are conservative exposure limits, not "you will get hypothermia."
+- House, car and tent cooling presets are rough guesses until you measure. The "run the engine" move is a rough model.
+- Hands, head, wet clothing and shivering are not modeled. Not medical advice.
+
+## Under-18 reminder
+The free .xyz domain code arrives by email after you submit. A parent or guardian must register it.

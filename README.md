@@ -1,0 +1,51 @@
+# Heat Half-Life
+
+**How long until the cold gets dangerous, and what buys you more time.**
+*Your place. Your gear. Your people.*
+
+Built for [Hackstead: Winterfest](https://hackstead.devpost.com/) (theme: Winter Emergency Services).
+
+- **Live:** https://heat-half-life.vercel.app
+- **Submission text:** [docs/DEVPOST.md](docs/DEVPOST.md)
+
+## What it is
+A website that gives a countdown, as a range from worst to best case, for how long until the cold becomes dangerous for the people with you. It works for:
+
+| Where | What is modeled |
+|---|---|
+| 🏠 Home, power out | how fast the house cools, against WHO and UK health lines |
+| 🚗 Stuck in a car | how fast the cabin cools, then how fast you lose heat |
+| ⛺ In a tent | tent air against each person's sleeping-bag rating, plus a pad check |
+| 🥾 Outdoors | how fast you lose heat in the wind, plus frostbite times |
+
+Use it **before you go** (a forecast for a trip) or **right now** (a live forecast). Each "move that buys time" is recomputed by the model. There's a replay of the real 2021 Texas freeze. It can be saved for offline use.
+
+**It is not an SOS tool.** It never calls anyone, alerts contacts or shares your location. Use your phone's own SOS for that.
+
+## Run it
+No build step, and no dependencies.
+
+```bash
+npm start      # serves http://localhost:8123
+npm test       # 42 tests
+```
+
+## How it works
+Read [docs/ENGINE.md](docs/ENGINE.md) for the models, the sources behind every number, the moves, and the list of rough guesses and known limits. The short version:
+
+- **Shelter:** `C·dT/dt = −UA·(T − T_out) + body heat`. Two thermometer readings measure your own shelter instead of a guess.
+- **Body:** ISO 11079 heat balance, ported to JavaScript, and checked against 144 results from the reference solver.
+- **Every answer is a range**, because real houses and clothing vary.
+
+## Honest limits
+- Presets for house, car and tent cooling are **rough guesses** until you measure them. They're labeled that way in the app.
+- ISO 11079's limit is a conservative exposure limit, not "hypothermia."
+- Hands, head, wet clothing and shivering are not modeled. Not medical advice.
+
+## What I made vs. what AI did
+I (the team member) chose the idea, the scope (home, car, tent and outdoors), the rule that it must **not** be an SOS tool, the two moments (before you go, right now), the demo story, and the design calls recorded in [SPEC.md](SPEC.md) under "Decisions". **Claude (Anthropic's AI) wrote most of the code and tests** under my direction, and read the sources behind the numbers. The build is documented step by step in [docs/BUILD_LOG.md](docs/BUILD_LOG.md), including the bugs it found and fixed. The video voiceover is AI-generated.
+
+## Credits and sources
+- **ISO 11079 heat balance:** constants and structure ported from [pythermalcomfort](https://github.com/CenterForTheBuiltEnvironment/pythermalcomfort) (MIT License, Copyright the Center for the Built Environment, UC Berkeley).
+- **Weather:** [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
+- WHO Housing and Health Guidelines (2018); UK Cold Weather Plan, "Making the case"; Environment Canada wind chill index; US National Weather Service wind chill; CDC winter weather safety (car engine, carbon monoxide); ISO 23537 / EN 13537 sleeping-bag ratings; Appalachian Mountain Club sleeping-pad guidance; ASHRAE 55 clothing and activity values; Jussila et al. 2017, *Industrial Health* 55:537 (measured winter clothing insulation).

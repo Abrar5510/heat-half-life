@@ -17,7 +17,7 @@ situation, moves ─┘                              leave-by time, frostbite ou
 
 | File | What it does | Source |
 |---|---|---|
-| `iso11079.js` | Heat loss of a clothed body in cold air: ISO 11079 Annex A, the duration-limited-exposure half. Ported to JS from pythermalcomfort's `ireq.py`. | [ISO 11079:2007](https://www.iso.org/standard/38425.html); [pythermalcomfort](https://github.com/pythermalcomfort/pythermalcomfort) (MIT) |
+| `iso11079.js` | Heat loss of a clothed body in cold air: ISO 11079 Annex A, the duration-limited-exposure half. Ported to JS from pythermalcomfort's `ireq.py`. | [ISO 11079:2007](https://www.iso.org/standard/38425.html); [pythermalcomfort](https://github.com/CenterForTheBuiltEnvironment/pythermalcomfort) (MIT) |
 | `body.js` | Turns hourly heat loss into a running "heat debt" (Wh/m²) and finds when it reaches ISO's 40 Wh/m² limit. | ISO 11079 |
 | `shelter.js` | Cooling of a home, car cabin or tent: `C·dT/dt = −UA·(T − T_out) + body heat`, solved exactly each hour. Calibration from two thermometer readings. The moves that change the shelter. | Newton's law of cooling; body heat from ASHRAE 55 met values |
 | `windchill.js` | NWS/Environment Canada wind chill and the frostbite-time bands. | [Environment Canada](https://www.canada.ca/en/services/environment/weather/severeweather/wind-chill-index.html); NWS |

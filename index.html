@@ -6,6 +6,9 @@
   <title>Heat Half-Life: how long until the cold gets dangerous</title>
   <meta name="description" content="Your place. Your gear. Your people. How long until the cold gets dangerous, and what buys you more time.">
   <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1220">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -89,6 +92,8 @@
     <section class="card result" aria-labelledby="h-result" aria-live="polite">
       <h2 id="h-result" class="sr-only">Result</h2>
       <div id="hero"><p class="muted">Loading the weather…</p></div>
+      <button id="save" class="ghost" type="button">Save this plan for offline</button>
+      <span id="save-msg" class="muted" role="status"></span>
     </section>
 
     <section class="card" aria-labelledby="chart-title">

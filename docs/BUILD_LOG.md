@@ -48,3 +48,14 @@ All times are PKT (UTC+5). Deadline: Dec 21, 2026, 3:00 AM PKT (Dec 20, 4:00 PM 
   4. The start-temperature box was set in °C even when showing °F.
   5. Phone chart time labels ran together; spaced out.
 - **Honest finding:** in the Texas replay, "run the engine" buys only about 2 minutes, because the model's car cools very quickly. A real car's cooling rate is a rough guess in the model, and the calibration box is there so people can measure their own.
+
+## Phase 3: Devpost draft (Dec 18)
+- **Written:** `docs/DEVPOST.md`, the four-part description (what it does, how it was built, what I made vs. what AI did, what I learned), links, honest limits, and the under-18 domain reminder. Built from the SPEC.md decisions log.
+- **Not done by me, by design:** opening the Devpost form, uploading the video and clicking submit are the team member's; the form's exact fields (and whether a video is required for an early submit) are unverified because that needs their sign-in.
+
+## Phase 4: offline, README, review (Dec 18)
+- **Built:** `manifest.webmanifest`, `icon.svg`, `sw.js` (app shell cached, stale-while-revalidate), a "Save this plan for offline" button (localStorage), and a fallback that opens the saved plan when the weather service can't be reached.
+- **Checked in the browser:** the service worker registers, all 17 shell files are cached, saving works, and with `fetch` forced to fail the app shows the saved plan with a clear message. No console errors.
+- **Review pass (done by hand, no review agent run):** every HTML-building function escapes user text (names, labels) with `esc()`; the other interpolations are numbers or constants. `localStorage` access is wrapped so private browsing can't crash the app.
+- **README.md** written, with credits (pythermalcomfort MIT, Open-Meteo CC BY 4.0, the sources) and the made-vs-AI statement.
+- **Skipped for now:** a separate visual polish pass. The page was checked at desktop and 375 px widths.

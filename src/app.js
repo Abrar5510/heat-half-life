@@ -12,7 +12,8 @@ import { windChillC } from './engine/windchill.js';
 
 const THERMOMETER_STEP_C = { F: 0.56, C: 1 }; // a typical whole-degree thermometer
 const HOUR_MS = 3600e3;
-const SHELTER_SITUATIONS = ['home', 'car', 'tent'];
+const SAVE_KEY = 'hhl-saved-plan';
+const SAVED_FIELDS = ['weather', 'situation', 'unit', 'people', 'clothing', 'activity', 'startC', 'preset', 'calibrations'];
 
 const defaultBag = BAG_EXAMPLES[1];
 const newPerson = (name, type = 'adult') => ({ name, type, bagId: defaultBag.id, bag: { comfortC: defaultBag.comfortC, limitC: defaultBag.limitC }, padId: 'foam' });
@@ -76,7 +77,30 @@ async function loadWeather() {
     setStatus('', false);
     setState({ weather, moves: [] });
   } catch (err) {
-    setStatus(err.message, true);
+    const saved = readSaved();
+    if (!saved) return setStatus(err.message, true);
+    setState(Object.fromEntries(SAVED_FIELDS.map(k => [k, saved[k]])), { people: true });
+    setStatus(`${err.message} Showing the plan you saved on ${new Date(saved.savedAt).toLocaleString()}.`, true);
+  }
+}
+
+/** The saved plan (forecast and setup), for when there's no signal. null if none or unreadable. */
+function readSaved() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+    return saved && SAVED_FIELDS.every(k => k in saved) && saved.weather?.tempC?.length ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function savePlan() {
+  if (!state.weather) return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ savedAt: Date.now(), ...Object.fromEntries(SAVED_FIELDS.map(k => [k, state[k]])) }));
+    $('#save-msg').textContent = ' Saved. It will open if you have no signal.';
+  } catch {
+    $('#save-msg').textContent = " Couldn't save here (private browsing or storage is full).";
   }
 }
 
@@ -248,6 +272,7 @@ function bind() {
     if (q) lookUpCity(q);
   });
   $('#locate').addEventListener('click', useMyLocation);
+  $('#save').addEventListener('click', savePlan);
   $('#plan-start').addEventListener('change', e => {
     if (!e.target.value) return;
     setState({ planStart: `${e.target.value.slice(0, 13)}:00` });
@@ -309,6 +334,7 @@ function onPersonChange(e) {
 }
 
 // ---------- start ----------
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // offline is a bonus, never an error
 bind();
 $('#plan-start').value = state.planStart;
 $('#activity').innerHTML = Object.entries(ACTIVITIES).map(([id, a]) => `<option value="${id}" ${id === state.activity ? 'selected' : ''}>${esc(a.label)}</option>`).join('');

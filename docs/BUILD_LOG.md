@@ -63,7 +63,7 @@ All times are PKT (UTC+5). Deadline: Dec 21, 2026, 3:00 AM PKT (Dec 20, 4:00 PM 
 ## Phase 5: demo video (Dec 18)
 - **Built:** `video/` scripts. `capture.mjs` drives the live site in headless Chrome and screenshots it; `tts.mjs` makes the AI voiceover with HyperFrames TTS (Kokoro, never the macOS `say` voice); `gen.mjs` builds the HyperFrames composition; `npx hyperframes render` makes the MP4. Output: `video/out/heat-half-life-demo.mp4` (not committed).
 - **To rebuild:** `uv venv -p 3.13 video/.venv && uv pip install -p video/.venv/bin/python kokoro-onnx soundfile`, then in `video/`: `npm i`, `npx hyperframes init hf --example blank --non-interactive --skip-skills`, `node capture.mjs`, `node tts.mjs`, `mkdir -p hf/assets && cp shots/*.png audio/*.wav ../icon.svg hf/assets/`, `node gen.mjs`, `cd hf && npx hyperframes render -o ../out/heat-half-life-demo.mp4`.
-- **Checked:** HyperFrames check passes; sample frames reviewed; the file has an audio track (mean −23 dB) and runs about 3:50, inside the 3–5 minute rule; two narration clips transcribed to check pronunciation; every number the narration quotes was compared with the screenshot under it.
+- **Checked:** HyperFrames check passes; sample frames reviewed; the file has an audio track (mean −23 dB) and runs about 3:54, inside the 3–5 minute rule; two narration clips transcribed to check pronunciation; every number the narration quotes was compared with the screenshot under it.
 - **Found and fixed after a second-opinion review of the first cut:** Act 1's gear list was too small to read; bag ratings showed °C while the app was set to °F (a real app bug); one line said plausibility "caught a bug the tests missed", which overstated it; the gear check said "tonight" for the coldest point of the whole forecast.
 - **Not included:** background music (the local music model isn't installed) and burned-in captions.
 - **The screenshots use a live forecast** (Flagstaff, taken Dec 18 for the trip starting Dec 21), so a later re-capture will show different numbers and the narration must be re-checked.
@@ -80,3 +80,8 @@ A review agent read the app code. It found 8 real problems that the tests had mi
 8. "Getting too cold in already".
 
 Also: the service worker is now network-first, after a test showed old and new files could mix. 43 tests pass, and the fixes were checked in the browser.
+
+## Phase 6: final submission prep (Dec 18)
+- `docs/DEVPOST.md` holds the four-part description, links, and a checklist mapped to the rules in `CHALLENGE.md`, with what is done and what only the team member can do.
+- **Left for the team member:** watch the video, rewrite any "I" line that isn't in their words, upload it, submit on Devpost, and have a parent or guardian register the .xyz domain.
+- **Skipped from the plan:** the design-taste visual polish pass. The page was checked at desktop and phone widths only.

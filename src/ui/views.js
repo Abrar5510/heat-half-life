@@ -26,6 +26,11 @@ export function heroHtml({ result, weather, unit, travelMin }) {
       <p class="sub">With this forecast, nobody reaches their danger line in the next ${hours} hours. Keep checking: forecasts change.</p>
       ${first.caution.worst === null ? '' : `<p class="sub">${name} may be ${CAUTION_PHRASE[situation]} in ${range(first.caution, hours)}.</p>`}`;
   }
+  if (first.danger.worst === 0) {
+    return `<p class="eyebrow">${name} ${DANGER_PHRASE[situation]}</p>
+      <p class="big">Already</p>
+      <p class="sub">At the start of this forecast ${name} is already past the line. Try the moves below, or change the gear or the place.</p>`;
+  }
   const when = first.danger.best === null
     ? `at the earliest ${clockAt(weather, first.danger.worst)}`
     : `between ${clockAt(weather, first.danger.worst)} and ${clockAt(weather, first.danger.best)}`;

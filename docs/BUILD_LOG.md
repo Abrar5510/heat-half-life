@@ -33,3 +33,18 @@ All times are PKT (UTC+5). Deadline: Dec 21, 2026, 3:00 AM PKT (Dec 20, 4:00 PM 
 - **Written, not yet run in a browser:** `src/app.js` (state and events), `src/ui/format.js`, `src/ui/chart.js`, `src/ui/views.js`, `src/ui/setup.js`.
 - **Still to do:** `index.html` and `style.css` (the live site is still the skeleton), then verify in the browser (four situations, three modes, bad inputs, 375 px mobile, no console errors), then commit and push.
 - **To check when wiring:** `app.js` was written against the engine from memory. Check the element ids it expects (`#hero`, `#moves`, `#group`, `#extra`, `#safety`, `#legend`, `#chart`, `#chart-title`, `#wx-summary`, `#status`, `#place`, `#unit`, `#people`, `#clothing`, `#add`, `#start`, `#preset`, `#preset-row`, `#activity`, `#calibrate`, `#cal-*`, `#city`, `#city-form`, `#locate`, `#plan-start`) and the `data-situations` / `data-mode` attributes.
+
+### Phase 2 result (Dec 18)
+- **Built:** `index.html`, `style.css`, wired to `src/app.js`. One page, no framework or build step.
+- **Checked in the browser** (local server, then desktop and 375 px):
+  - All four situations give a result and sensible moves; unit toggle works; no console errors.
+  - "Right now" and "Before you go" with a real place (Denver), a bad city name, a date too far ahead, and no place chosen: each shows a plain message.
+  - Calibration: good readings change the answer (6 h 26 m → 6 h 4 m worst case); readings where the temperature rose give a clear error; reset works.
+  - No sideways scroll on a phone.
+- **Found and fixed while testing:**
+  1. The tent result said "between 1:00 AM and 1:00 AM" when the answer was already "now". It now says "Already".
+  2. "Keep moving" was offered to someone already walking. It's now hidden then.
+  3. Switching to "Right now" with no place left the old replay numbers on screen. It now clears them and asks for a place.
+  4. The start-temperature box was set in °C even when showing °F.
+  5. Phone chart time labels ran together; spaced out.
+- **Honest finding:** in the Texas replay, "run the engine" buys only about 2 minutes, because the model's car cools very quickly. A real car's cooling rate is a rough guess in the model, and the calibration box is there so people can measure their own.

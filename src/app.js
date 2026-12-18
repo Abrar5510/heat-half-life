@@ -57,7 +57,7 @@ function engineInput(s = state) {
   const clo = cloOf(s.clothing);
   return {
     situation: s.situation, weather: s.weather, activity: s.activity, moves: s.moves, travelMin: s.travelMin,
-    startC: s.situation === 'tent' && s.startC === null ? undefined : s.startC ?? undefined,
+    startC: s.startC ?? undefined,
     preset: s.preset, tauRange: s.calibrations[s.situation]?.range ?? null,
     people: s.people.map(p => ({ name: p.name.trim() || 'Someone', type: p.type, clo, bag: bagOf(p), padR: padOf(p) })),
   };
@@ -180,7 +180,10 @@ function render() {
   $('#place').textContent = state.weather?.place ?? '';
   $('#cal-reset').hidden = !state.calibrations[situation];
   renderCalibration();
-  if (!state.weather) return;
+  if (!state.weather) {
+    $('#hero').innerHTML = '<p class="muted">Choose a place to see the clock.</p>';
+    return;
+  }
   renderResults();
 }
 
@@ -203,7 +206,8 @@ function renderResults() {
   }
   const { weather, unit } = state;
   $('#hero').innerHTML = heroHtml({ result, weather, unit, travelMin: state.travelMin });
-  $('#moves').innerHTML = movesHtml(moveGains(input), result.hours);
+  const gains = moveGains(input).filter(g => !(g.id === 'keepMoving' && state.activity === 'walk')); // already walking
+  $('#moves').innerHTML = movesHtml(gains, result.hours);
   $('#group').innerHTML = groupHtml(result);
   $('#extra').innerHTML = result.situation === 'tent' ? tentAdviceHtml(result, unit) : frostbiteHtml(result.frostbite, weather, unit);
   $('#safety').innerHTML = safetyHtml(result.situation);
@@ -230,12 +234,13 @@ function bind() {
     setState({ unit: next }, { people: true });
   });
   document.querySelectorAll('[name="mode"]').forEach(r => r.addEventListener('change', e => {
-    setState({ mode: e.target.value });
+    setState({ mode: e.target.value, weather: null });
     if (e.target.value === 'replay' || state.place) loadWeather();
+    else setStatus('Type a city and press Go, or use your location.', false);
   }));
   document.querySelectorAll('[name="situation"]').forEach(r => r.addEventListener('change', e => {
     setState({ situation: e.target.value, moves: [], startC: e.target.value === 'tent' ? null : e.target.value === 'car' ? 18 : 20 }, { people: true });
-    $('#start').value = state.startC ?? '';
+    $('#start').value = state.startC === null ? '' : Math.round(toDisp(state.startC, state.unit));
   }));
   $('#city-form').addEventListener('submit', e => {
     e.preventDefault();

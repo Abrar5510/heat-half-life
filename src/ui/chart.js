@@ -53,7 +53,7 @@ function drawGrid(ctx, { x, y, hours, yMin, yMax, width, height, unit, hourLabel
     stroke(ctx, [[x(0), y(toC(v))], [width - PAD.right, y(toC(v))]]);
     ctx.fillText(`${v}°${unit}`, PAD.left - 6, y(toC(v)) + 4);
   }
-  const every = width < 520 ? 24 : 12; // fewer time labels on phones
+  const every = width < 520 ? 36 : 12; // fewer time labels on phones, or they run together
   for (let h = 0; h <= hours; h += every) {
     ctx.textAlign = h === 0 ? 'left' : h === hours ? 'right' : 'center';
     ctx.fillText(hourLabel(h), x(h), height - 10);

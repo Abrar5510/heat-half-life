@@ -1,72 +1,74 @@
-import { open, click, fire, text, wait } from './lib.mjs';
-const { browser, page } = await open(800, 1000);
+// Drives the live site at phone size and screenshots each moment the video shows.
+// Logs the text on screen so the narration can be checked against it.
+import { open, click, fire, wait } from './lib.mjs';
+
+const CITY = process.env.CITY ?? 'Minneapolis';
+const { browser, page } = await open(390, 844);
 const log = {};
-const snap = async (name, sel) => {
-  const h = await page.evaluateHandle(s => { const e = document.querySelector(s); return e.closest('section') ?? (e.firstElementChild?.classList.contains('card') ? e.firstElementChild : e); }, sel);
-  await h.asElement().scrollIntoView(); await wait(200);
-  await h.asElement().screenshot({ path: `shots/${name}.png` });
-  log[name] = (await h.asElement().evaluate(e => e.innerText.replace(/\s+/g, ' ').slice(0, 220)));
+
+const textOf = sel => page.evaluate(s => document.querySelector(s)?.innerText.replace(/\s+/g, ' ').trim() ?? '', sel);
+// Phone-screen shot with `sel` near the top (under the sticky bar), or the page top.
+async function shot(name, sel, logSel = sel ?? '#hero') {
+  await page.evaluate(s => {
+    const e = s && document.querySelector(s);
+    window.scrollTo(0, e ? e.getBoundingClientRect().top + scrollY - 64 : 0);
+  }, sel);
+  await wait(700);
+  await page.screenshot({ path: `shots/${name}.png` });
+  log[name] = await textOf(logSel);
+}
+async function expect(sel, words) {
+  const t = await textOf(sel);
+  if (!t.includes(words)) throw new Error(`${sel} should say "${words}" but says: ${t.slice(0, 300)}`);
+}
+const addReading = async (value, minutesAgo) => {
+  await fire(page, '#reading-c', value);
+  await fire(page, '#reading-when', String(minutesAgo));
+  await page.evaluate(() => document.querySelector('#reading-form').requestSubmit());
+  await wait(500);
 };
-const row = async (name, n) => {
-  const h = await page.$(`#people li:nth-child(${n})`);
-  await h.scrollIntoView(); await wait(200);
-  await h.screenshot({ path: `shots/${name}.png` });
-  log[name] = await h.evaluate(e => [...e.querySelectorAll('select')].map(x => x.selectedOptions[0].text).join(' | '));
-};
-const day = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10);
 
-await page.screenshot({ path: 'shots/a0-top.png' });
+// ---- The three questions, then the 2021 Texas freeze replay (frozen clock: same numbers every run)
+await shot('p1-where', null, '[data-step="where"]');
+await click(page, '#replay'); await wait(4000);
+await expect('#hero', 'Leave by');
+await shot('r1-verdict');
+await click(page, '#summary [data-go="who"]'); await wait(600);
+await shot('p2-who', null, '#people');
+await click(page, '#who-next'); await wait(800);
 
-// ---- Act 1: before you go, a family camping trip (live forecast)
-await click(page, '[name=mode][value=plan]');
-await fire(page, '#city', 'Flagstaff'); await page.evaluate(() => document.querySelector('#city-form').requestSubmit()); await wait(2500);
-await fire(page, '#plan-start', day + 'T18:00'); await wait(2000);
-await click(page, '[name=situation][value=tent]'); await wait(400);
-await click(page, '[data-remove="0"]'); await wait(300); // Nani stays home
-await page.screenshot({ path: 'shots/a1-top.png' });
-await snap('a1-when', '#place');
-await row('a1-people', 3); // Zara's row only, so it's readable
-await snap('a1-hero', '#hero');
-await snap('a1-chart', '#chart');
-await snap('a1-gear', '#extra');
-// fix: Zara (3rd person now index 2) gets a winter bag and pad
-const sel = (i, f) => `[data-i="${i}"][data-f="${f}"]`;
-await fire(page, sel(2, 'bagId'), 'winter'); await wait(300);
-await fire(page, sel(2, 'padId'), 'winter'); await wait(300);
-await row('a1-fix-people', 3); // Zara's row only, so it's readable
-await snap('a1-fix-hero', '#hero');
-await snap('a1-fix-chart', '#chart');
+// ---- What buys time: everyone in one room
+await shot('r2-todo', '#h-todo', '#todo');
+await click(page, '#todo [data-step="oneRoom"]'); await wait(300);
+await shot('r2-verdict');
+await click(page, '#todo [data-step="oneRoom"]'); await wait(600); // back to the guessed house alone
 
-// ---- Act 2: right now, the 2021 Texas freeze at home
-await click(page, '[name=mode][value=replay]'); await wait(2500);
-await click(page, '[name=situation][value=home]'); await wait(500);
-await page.reload({ waitUntil: 'networkidle0' }); await wait(2000); // back to the full household
-await snap('a2-hero', '#hero');
-await snap('a2-chart', '#chart');
-await snap('a2-group', '#group');
-await click(page, '.move'); await wait(500); // everyone in one room
-await snap('a2-moves', '#moves');
-await snap('a2-hero-after', '#hero');
-await snap('a2-chart-after', '#chart');
+// ---- The house as the sensor: 68 two hours ago, 62 now
+await addReading(68, 120);
+await addReading(62, 0);
+await expect('#hero', 'measured');
+await shot('r3-readings', '#readings', '#readings');
+await shot('r3-verdict');
+await shot('r4-group', '#h-group', '#group');
+await shot('r5-chart', '#chart-title', '#chart-title');
+log['r5-legend'] = await textOf('#legend');
 
-// ---- Calibrate your own place
-await page.evaluate(() => { document.querySelector('details').open = true; });
-await fire(page, '#cal-t1', 68); await fire(page, '#cal-t2', 66); await fire(page, '#cal-min', 60); await fire(page, '#cal-out', 10);
-await click(page, '#calibrate'); await wait(500);
-await snap('a3-calibrate', '#calibrate');
+// ---- Live: your own people, a real forecast
+await click(page, '.brand'); await wait(500);
+await click(page, '.tile[data-situation="home"]'); await wait(600);
+await click(page, '[data-add="older"]'); await wait(300);
+await click(page, '#who-next'); await wait(600);
+await shot('p3-cold', null, '[data-step="cold"]');
+await fire(page, '#city', CITY);
+await page.evaluate(() => document.querySelector('#city-form').requestSubmit()); await wait(5000);
+await shot('l1-live');
+log['l1-summary'] = await textOf('#summary');
 
-// ---- Outdoors, wind and frostbite (live forecast, cold place)
-await click(page, '[name=mode][value=plan]');
-await fire(page, '#city', 'Fairbanks'); await page.evaluate(() => document.querySelector('#city-form').requestSubmit()); await wait(2500);
-await fire(page, '#plan-start', day + 'T18:00'); await wait(2000);
-await click(page, '[name=situation][value=outdoors]'); await wait(500);
-await snap('a4-hero', '#hero');
-await snap('a4-chart', '#chart');
-await snap('a4-moves', '#moves');
-await snap('a4-frost', '#extra');
-await click(page, '[name=situation][value=car]'); await wait(500);
-await snap('a4-car-hero', '#hero');
-await snap('a4-safety', '#safety');
+// ---- Stuck in a car, same forecast
+await click(page, '.brand'); await wait(500);
+await click(page, '.tile[data-situation="car"]'); await wait(1500);
+await shot('c1-car');
+await shot('c2-safety', '#safety', '#safety');
 
 console.log(JSON.stringify(log, null, 1));
 await browser.close();

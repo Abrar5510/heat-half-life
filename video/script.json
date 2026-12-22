@@ -2,151 +2,171 @@
  {
   "id": "s00",
   "kind": "title",
-  "text": "Your place. Your gear. Your people. This is Heat Half-Life: how long until the cold gets dangerous, and what buys you more time."
+  "text": "The power is out, and the house is getting cold. Do you stay, or do you go? This is Heat Half-Life."
  },
  {
   "id": "s01",
   "kind": "card",
-  "title": "Averages don't keep you warm",
-  "sub": "A drafty old house, a three-season sleeping bag and a seven-year-old are not average.",
-  "text": "Winter safety advice is full of averages. But a drafty old house, a three-season sleeping bag and a seven-year-old are not average. Heat Half-Life uses yours."
+  "title": "Tips don't make the call",
+  "sub": "In a winter outage, the real question is when to leave. And the roads can close before the house gets dangerous.",
+  "text": "Winter safety advice is mostly tips everybody already knows. But in an outage, the real question is when to leave. And the window to leave safely can close before the house gets dangerous."
  },
  {
   "id": "s02",
   "kind": "shots",
-  "label": "Act 1 · Before you go",
+  "label": "Built for a hurry",
   "shots": [
-   "a1-when",
-   "a1-people"
+   {
+    "img": "p1-where",
+    "big": "One question per screen",
+    "small": "What is happening? Who is with you? How cold is it?"
+   },
+   {
+    "img": "p2-who",
+    "big": "Who is with you",
+    "small": "Whoever is most at risk sets the clock."
+   }
   ],
-  "text": "First, before you go. Say a family is camping near Flagstaff, Arizona. I pick the place and the start time, choose a tent, and describe who's coming and what they sleep in. Zara is a child, and her three-season bag has a comfort rating of thirty-two degrees."
+  "text": "It's built for a hurry, in the dark. One question per screen: what is happening, and who is with you. Here's a real example, the twenty twenty-one Texas freeze: Nani, who is older, Mom, Dad, and Zara, a child."
  },
  {
   "id": "s03",
   "kind": "shots",
-  "label": "Act 1 · Before you go",
+  "label": "Replay · Texas, February 2021",
   "shots": [
-   "a1-hero",
-   "a1-chart"
+   {
+    "img": "r1-verdict",
+    "big": "Leave by 6:56 AM",
+    "small": "Snowing until 6:00. Nani reaches her danger line about 7:26."
+   }
   ],
-  "text": "The live forecast says the night drops to ten degrees outside. The app runs the tent's cooling and compares it to each bag's own label rating. And it tells me: Zara's bag falls short at about three in the morning. Not on average. At three a.m."
+  "text": "With the real weather from Austin, and a guessed house, the answer is one line. Leave by six fifty-six in the morning. Nani reaches her danger line around seven twenty-six, and it's snowing until six. So the safe window is under an hour, in the dark. Not a tip. A time."
  },
  {
   "id": "s04",
   "kind": "shots",
-  "label": "Act 1 · Before you go",
+  "label": "What buys time",
   "shots": [
-   "a1-gear"
+   {
+    "img": "r2-todo",
+    "big": "+1h 41m",
+    "small": "Everyone in one room. Worked out by the model, not typed in."
+   },
+   {
+    "img": "r2-verdict",
+    "big": "Leave by 8:37 AM",
+    "small": "Not before 8:00, when it gets light."
+   }
   ],
-  "text": "The gear check adds that below freezing, a sleeping pad needs an R-value of five or more."
+  "text": "What buys time? It only lists steps it can put a number on. Everyone in one room, doors shut: one hour forty-one minutes more, recomputed by the model. Now it says leave by eight thirty-seven, once it's light."
  },
  {
   "id": "s05",
   "kind": "shots",
-  "label": "Act 1 · Fixing it",
+  "label": "Your house is the sensor",
   "shots": [
-   "a1-fix-people",
-   "a1-fix-hero"
+   {
+    "img": "r3-readings",
+    "big": "68°F → 62°F",
+    "small": "Two thermometer readings measure your own house."
+   },
+   {
+    "img": "r3-verdict",
+    "big": "Buy time",
+    "small": "Dropping 2.7°F an hour, measured. Nani's line comes at 4:00 AM, while it's snowing."
+   }
   ],
-  "text": "So I swap Zara's bag for a winter bag, and add a winter pad. The clock jumps by almost four hours, to seven in the morning. And now Mom is first at risk, because her three-season bag has the same problem. That's the group view: it tells you who needs to act first."
+  "text": "But a guessed house is still a guess. So your house becomes the sensor. Read any indoor thermometer, and add it. Here it read sixty-eight at eleven, and sixty-two two hours later. This house is drafty: two point seven degrees an hour, measured. Nani's line now comes at four in the morning, while it's still snowing. So the verdict changes to: buy time."
  },
  {
   "id": "s06",
   "kind": "shots",
-  "label": "Act 2 · Right now",
+  "label": "Who is first",
   "shots": [
-   "a2-hero"
+   {
+    "img": "r4-group",
+    "big": "Who is first",
+    "small": "Nani & Zara: 3h. Mom & Dad: 8h 32m."
+   }
   ],
-  "text": "Now, right now. This is a replay of a real disaster: the February twenty twenty-one Texas freeze, with the real weather from Austin. A family of four is at home with the power out. Nani is the most vulnerable. The app says she reaches the danger line in between six and thirteen hours, and gets too cold in about one and a half to three. It's a range, because I don't pretend to know exactly how well this house holds heat."
+  "text": "People with the same time share one row, so you know who to protect first. Nani and Zara have three hours. Mom and Dad, eight and a half."
  },
  {
   "id": "s07",
   "kind": "shots",
-  "label": "Act 2 · Right now",
+  "label": "Live forecast",
   "shots": [
-   "a2-chart"
+   {
+    "img": "p3-cold",
+    "big": "No signal? Tap a temperature",
+    "small": "Or type a city for the live forecast."
+   },
+   {
+    "img": "l1-live",
+    "big": "Leave by 4:47 PM",
+    "small": "Minneapolis, Dec 18. The house holds until 7:10 PM. The roads don't."
+   }
   ],
-  "text": "The chart shows the temperature inside, the best and worst case, and the health lines from the World Health Organization and the U K Cold Weather Plan."
+  "text": "No signal? Tap a temperature. With signal, type a city, and the clock counts down in real time. In Minneapolis on December eighteenth, the house holds until about seven ten in the evening. But it's dark and below freezing from five seventeen. So: leave by four forty-seven."
  },
  {
   "id": "s08",
   "kind": "shots",
-  "label": "Act 2 · What buys time",
+  "label": "Stuck in a car",
   "shots": [
-   "a2-moves",
-   "a2-hero-after"
+   {
+    "img": "c1-car",
+    "big": "36 minutes",
+    "small": "In a car the clock is much shorter."
+   },
+   {
+    "img": "c2-safety",
+    "big": "Keep the exhaust clear",
+    "small": "Then 10 minutes of engine an hour covers the whole forecast."
+   }
   ],
-  "text": "What buys more time? I tap one move: everyone in one room, doors shut. The model changes the heat loss and recomputes. That's an hour and forty-one more minutes. It isn't a number I typed in. Nani's danger window moves from six and a half hours to eight."
+  "text": "It also works in a stuck car, a tent, or outside. In a car, the clock is much shorter: thirty-six minutes. Running the engine ten minutes an hour, with the exhaust pipe clear of snow, covers the whole forecast. And it's not an S O S tool. It never calls anyone on its own, and never shares your location."
  },
  {
   "id": "s09",
-  "kind": "shots",
-  "label": "Act 2 · Who is at risk first",
-  "shots": [
-   "a2-group"
-  ],
-  "text": "The group view ranks everyone. Nani and Zara come first. The two healthy adults have more than twice as long. That's who to move to the warm room first."
- },
- {
-  "id": "s10",
-  "kind": "shots",
-  "label": "Your place, measured",
-  "shots": [
-   "a3-calibrate"
-  ],
-  "text": "The presets are rough guesses, and the app says so. But you can measure your own house. Read a thermometer twice, an hour apart, and it works out how fast your place really cools, with an honest range."
- },
- {
-  "id": "s11",
-  "kind": "shots",
-  "label": "Outdoors and in a car",
-  "shots": [
-   "a4-hero",
-   "a4-frost",
-   "a4-car-hero",
-   "a4-safety"
-  ],
-  "text": "It works outdoors too, with wind chill and frostbite times from Environment Canada. And in a stuck car, where it shows a carbon monoxide warning, and never tells anyone to heat with a stove. It is deliberately not an S O S tool. It never calls anyone, and never shares your location."
- },
- {
-  "id": "s12",
   "kind": "card",
   "title": "How it works",
   "bullets": [
    "Plain JavaScript, no framework, no build step",
-   "Shelter: Newton's law of cooling, solved each hour",
-   "Body: ISO 11079 heat balance, ported to JavaScript",
-   "Checked against 144 reference results · 43 tests pass",
-   "Weather: Open-Meteo · Works offline once you save a plan"
+   "House: Newton's law of cooling, fitted to your readings",
+   "Body: ISO 11079 heat balance, checked against 144 reference results",
+   "Roads: snow, freezing rain and daylight from Open-Meteo",
+   "56 automated tests · works offline once you save a plan"
   ],
-  "text": "Under the hood, it's plain JavaScript with no framework. The shelter is Newton's law of cooling. The body model is a port of the I S O eleven oh seven nine heat balance, checked against a hundred and forty-four results from the reference solver, with forty-three automated tests. And it works offline once you save a plan."
+  "text": "Under the hood, it's plain JavaScript. The house is Newton's law of cooling, fitted to your readings. The body is a port of the I S O eleven oh seven nine heat balance, checked against a hundred and forty-four reference results. Fifty-six automated tests pass."
  },
  {
-  "id": "s13",
+  "id": "s10",
   "kind": "card",
   "title": "What I made, and what AI did",
   "bullets": [
-   "Me: the idea, the rule that it is never an emergency-calling tool, the four situations, the demo",
+   "Me: the idea, and the rule that it never calls anyone for you",
+   "Me: when version one felt generic, I picked this direction from three that Claude proposed",
    "Claude, an AI: most of the code and tests, under my direction",
-   "The voiceover is AI-generated too"
+   "The voiceover is AI-generated"
   ],
-  "text": "I chose the idea, the rule that it must never be an emergency-calling tool, the four situations, and the demo. Claude, an AI, wrote most of the code under my direction, and this voiceover is A I generated too."
+  "text": "I chose the idea, and the rule that it never calls anyone for you. When my first version felt generic, I picked this direction from three that Claude proposed. Claude, an AI, wrote most of the code under my direction, and this voiceover is A I generated."
  },
  {
-  "id": "s14",
+  "id": "s11",
   "kind": "card",
   "title": "What I learned",
   "bullets": [
    "A single exact number would be a lie, so every answer is a range",
-   "Correct maths can still give a wrong answer: check that it makes sense",
-   "The best advice is the clock, plus what changes it"
+   "Tips aren't decisions: measure, then decide",
+   "The real question isn't how long you have. It's when to leave."
   ],
-  "text": "What did I learn? A single exact number would be a lie, so every answer is a range. Checking that answers make sense matters as much as checking the maths. My first version said danger in about an hour on a mild day. The physics was right, but my inputs and labels were wrong. And the most useful advice is the clock, plus what changes it."
+  "text": "What I learned: a single exact number would be a lie, so every answer is a range. Tips aren't decisions. And in a winter outage, the real question isn't how long you have. It's when you have to leave."
  },
  {
-  "id": "s15",
+  "id": "s12",
   "kind": "title",
   "closing": true,
-  "text": "Heat Half-Life. Your place. Your gear. Your people. Try it at heat half life dot vercel dot app."
+  "text": "Heat Half-Life. Measure your house, then decide. Try it at heat half life dot vercel dot app."
  }
 ]

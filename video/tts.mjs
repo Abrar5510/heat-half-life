@@ -5,6 +5,7 @@ const env = { ...process.env, HYPERFRAMES_PYTHON: new URL('.venv/bin/python', im
 const out = [];
 for (const s of scenes) {
   const file = `audio/${s.id}.wav`;
+  writeFileSync(`audio/${s.id}.txt`, s.text);
   if (!existsSync(file) || process.env.FORCE) {
     execFileSync('npx', ['hyperframes', 'tts', '--text-file', `audio/${s.id}.txt`.replace(/^/, ''), '-o', file], { env, stdio: 'pipe', input: '' });
   }

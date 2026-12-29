@@ -1,7 +1,7 @@
 // Behaviour under test: src/weather.js parsing and slicing (the network calls are checked in the browser).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseHourly, sliceFrom, cutHours, checkPlanStart, flatWeather, NOW_HOURS } from '../src/weather.js';
+import { parseHourly, sliceFrom, cutHours, checkPlanStart, flatWeather, NOW_HOURS, resumeClock } from '../src/weather.js';
 
 const hourly = n => ({
   hourly: {
@@ -66,4 +66,24 @@ test('road fields come through when present, are skipped when not, and stay in s
   assert.equal(cut.tempC.length, 4);
   assert.equal(cut.origin, '2026-12-20T00:40');
   assert.equal(parseHourly(hourly(6), 'x').isDay, undefined);
+});
+
+test('a saved plan keeps counting from when it was made, and expires with its forecast', () => {
+  const HOUR = 3600e3;
+  const weather = flatWeather(-10); // 72 hours
+  const madeAt = Date.UTC(2026, 11, 20, 12);
+  const live = { mode: 'now', clockStart: madeAt, savedAt: madeAt + 5000, weather };
+  assert.deepEqual(resumeClock(live, madeAt + 30 * HOUR), { mode: 'now', clockStart: madeAt, expired: false });
+  assert.equal(resumeClock(live, madeAt + 72 * HOUR).expired, true);
+  const { clockStart, ...older } = live; // saved before clockStart was stored
+  assert.equal(resumeClock(older, madeAt + HOUR).clockStart, live.savedAt);
+});
+
+test('a saved trip waits for its start, then counts from it', () => {
+  const HOUR = 3600e3;
+  const weather = flatWeather(-10);
+  const start = new Date(weather.times[0]).getTime();
+  const trip = { mode: 'plan', clockStart: start - 90 * HOUR, savedAt: start - 90 * HOUR, weather };
+  assert.equal(resumeClock(trip, start - HOUR).mode, 'plan');
+  assert.deepEqual(resumeClock(trip, start + 2 * HOUR), { mode: 'now', clockStart: start, expired: false });
 });

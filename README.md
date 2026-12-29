@@ -8,6 +8,12 @@ Built for [Hackstead: Winterfest](https://hackstead.devpost.com/) (theme: Winter
 - **Live:** https://heat-half-life.vercel.app
 - **Submission text:** [docs/DEVPOST.md](docs/DEVPOST.md)
 
+<p>
+  <img src="docs/screenshots/1-what-is-happening.png" width="250" alt="First screen: what is happening? Home, car, outside or tent">
+  <img src="docs/screenshots/2-verdict.png" width="250" alt="The verdict for the 2021 Texas freeze replay: leave by 6:56 AM">
+  <img src="docs/screenshots/3-buy-time.png" width="250" alt="Steps that buy time, who is at risk first, and the temperature chart">
+</p>
+
 ## What it is
 Three taps, one question per screen: **what is happening** (home, car, outside, tent), **who is with you**, **how cold it is outside**.
 

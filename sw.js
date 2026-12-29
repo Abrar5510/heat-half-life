@@ -1,7 +1,7 @@
 // Offline shell, network first: online you always get the current app (never a mix of old and new files);
 // with no signal you get the cached copy.
 // Weather calls go to other origins and are not cached here; "Save this plan" stores the forecast instead.
-const CACHE = 'hhl-v8';
+const CACHE = 'hhl-v9';
 const SHELL = [
   './', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg',
   'assets/texture/snow.jpg', 'assets/fonts/barlow-400.woff2', 'assets/fonts/barlow-600.woff2',

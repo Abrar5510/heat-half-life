@@ -62,6 +62,17 @@ export function flatWeather(tempC, windMs = CALM_MS, now = new Date()) {
   };
 }
 
+/** Reopening a saved plan: which mode it opens in, and when its hour 0 was. A live plan keeps counting from when it
+ *  was made, so the hours that have passed since are gone. A trip stays still until it starts, then counts.
+ *  `expired` means the saved forecast has no hours left. */
+export function resumeClock(saved, now = Date.now()) {
+  if (saved.mode === 'replay') return { mode: 'replay', clockStart: now, expired: false };
+  const tripStart = saved.mode === 'plan' ? new Date(saved.weather.times[0]).getTime() : null;
+  if (tripStart !== null && now < tripStart) return { mode: 'plan', clockStart: now, expired: false };
+  const clockStart = tripStart ?? saved.clockStart ?? saved.savedAt; // plans saved by older versions have no clockStart
+  return { mode: 'now', clockStart, expired: (now - clockStart) / 3600e3 >= saved.weather.times.length };
+}
+
 /** `hours` of weather starting at the hour that begins at `startIso` (local time, e.g. "2026-12-22T18:00"). */
 export function sliceFrom(weather, startIso, hours) {
   const start = weather.times.findIndex(t => t >= startIso);

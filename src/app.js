@@ -5,7 +5,7 @@ import { runScenario, moveGains, ACTIVITIES, INDOOR_BANDS } from './engine/scena
 import { SHELTERS, SHELTER_ACTIVITY_MET, bodyHeatW, calibrateTau, tauFromReadings } from './engine/shelter.js';
 import { roadHazards, leavePlan } from './engine/leave.js';
 import { cloOf, CLOTHING, BAG_EXAMPLES, PAD_EXAMPLES } from './engine/gear.js';
-import { fetchNow, fetchPlan, fetchReplay, geocode, flatWeather, cutHours, CALM_MS, WINDY_MS } from './weather.js';
+import { fetchNow, fetchPlan, fetchReplay, geocode, flatWeather, cutHours, resumeClock, CALM_MS, WINDY_MS } from './weather.js';
 import { toDisp, fromDisp, fmtTemp, windText, hourLabel, dur, esc } from './ui/format.js';
 import { drawChart } from './ui/chart.js';
 import { heroHtml, homeHeroHtml, readingsHtml, groupHtml, summaryHtml, frostbiteHtml, tentAdviceHtml, safetyHtml } from './ui/views.js';
@@ -177,7 +177,12 @@ function switchMode(mode, patch = {}) {
 
 function openSaved(saved, why) {
   latestRequest++;
-  setState({ ...Object.fromEntries(SAVED_FIELDS.map(k => [k, saved[k]])), mode: 'now', clockStart: Date.now() }, { people: true });
+  const { mode, clockStart, expired } = resumeClock(saved);
+  if (expired) {
+    setStatus(`${why ? `${why} ` : ''}The forecast in your saved plan has run out. Tap a temperature instead: that works with no signal.`, true);
+    return go('cold');
+  }
+  setState({ ...Object.fromEntries(SAVED_FIELDS.map(k => [k, saved[k]])), mode, clockStart }, { people: true });
   fillSettings();
   go('result');
   setStatus(`${why ? `${why} ` : ''}Showing the plan you saved on ${new Date(saved.savedAt).toLocaleString()}.`, true);
@@ -203,7 +208,7 @@ function fillSettings() {
 function savePlan() {
   if (!state.weather) return;
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ savedAt: Date.now(), ...Object.fromEntries(SAVED_FIELDS.map(k => [k, state[k]])) }));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ savedAt: Date.now(), clockStart: state.clockStart, mode: state.mode, ...Object.fromEntries(SAVED_FIELDS.map(k => [k, state[k]])) }));
     $('#save-msg').textContent = 'Saved. It opens if you have no signal.';
     show($('#open-saved'), true);
   } catch {
